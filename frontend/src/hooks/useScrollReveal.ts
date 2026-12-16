@@ -88,7 +88,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
         // Scroll-linked parallax on the Hero portrait and typography
         if (portrait) {
           gsap.to(portrait, {
-            yPercent: 12,
+            yPercent: -6,
             ease: 'none',
             scrollTrigger: {
               trigger: hero,
@@ -179,15 +179,16 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
             '.work-card',
             '.about-portrait',
             '.about-principles',
+            '.capability-intro',
+            '.capability-panel',
             '.skill-group-intro',
             '.skill-row',
             '.experience-item',
             '.contact-panel',
-            '.contact-bottom',
+            '.contact-social-card',
             '.statement-section .eyebrow',
             '.statement-section .text-link',
             '.home-projects-action',
-            '.footer-email',
             '.footer-bottom',
           ].join(', '),
         ),
@@ -223,7 +224,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
     const handleFocus = (event: FocusEvent) => {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
-      const animatedAncestor = target.closest<HTMLElement>('.work-card, .contact-panel, .experience-item, .skill-row');
+      const animatedAncestor = target.closest<HTMLElement>('.work-card, .contact-panel, .contact-social-card, .experience-item, .skill-row, .capability-panel');
       gsap.set([target, ...(animatedAncestor ? [animatedAncestor] : [])], {
         opacity: 1,
         y: 0,

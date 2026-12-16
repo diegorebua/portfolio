@@ -7,7 +7,7 @@ const links = [
   { label: 'Início', to: '/' },
   { label: 'Projetos', to: '/projetos' },
   { label: 'Sobre', to: '/sobre' },
-  { label: 'Stack', to: '/stack' },
+  { label: 'Atuação', to: '/atuacao' },
   { label: 'Trajetória', to: '/trajetoria' },
 ];
 const navigationLinks = [...links, { label: 'Contato', to: '/contato' }];
@@ -16,21 +16,21 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
-  const dockRef = useRef<HTMLElement>(null);
+  const dockLinksRef = useRef<HTMLDivElement>(null);
   const lensRef = useRef<HTMLSpanElement>(null);
   const linkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
   const { pathname } = useLocation();
 
   const moveLensTo = useCallback((target: HTMLAnchorElement | null, immediate = false) => {
-    const dock = dockRef.current;
+    const track = dockLinksRef.current;
     const lens = lensRef.current;
-    if (!dock || !lens || !target) return;
+    if (!track || !lens || !target) return;
 
-    const dockRect = dock.getBoundingClientRect();
+    const trackRect = track.getBoundingClientRect();
     const targetRect = target.getBoundingClientRect();
-    if (!dockRect.width || !targetRect.width) return;
+    if (!trackRect.width || !targetRect.width) return;
 
-    const x = targetRect.left - dockRect.left;
+    const x = targetRect.left - trackRect.left;
     const width = targetRect.width;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -55,7 +55,11 @@ export default function Navbar() {
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => syncActiveLens(false));
-    const handleResize = () => syncActiveLens(true);
+    const desktopQuery = window.matchMedia('(min-width: 64rem)');
+    const handleResize = () => {
+      syncActiveLens(true);
+      if (desktopQuery.matches) setMenuOpen(false);
+    };
     window.addEventListener('resize', handleResize, { passive: true });
     return () => {
       window.cancelAnimationFrame(frame);
@@ -123,33 +127,46 @@ export default function Navbar() {
             data-magnetic
             data-magnetic-strength="0.25"
           >
-            <span className="brand-mark" aria-hidden="true" />
+            <span className="brand-wordmark" aria-hidden="true">DR<span className="accent-period">.</span></span>
           </Link>
 
           <nav
-            ref={dockRef}
             className="nav-dock"
             aria-label="Links de seções"
             data-glass-surface
-            onMouseLeave={() => syncActiveLens(false)}
           >
-            <span ref={lensRef} className="nav-dock-lens" aria-hidden="true" />
-            {navigationLinks.map(link => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                ref={el => {
-                  if (el) linkRefs.current.set(link.to, el);
-                  else linkRefs.current.delete(link.to);
-                }}
-                onMouseEnter={event => moveLensTo(event.currentTarget, false)}
-                onFocus={event => moveLensTo(event.currentTarget, false)}
-                className={({ isActive }) => `nav-dock-link${isActive ? ' is-active' : ''}`}
-              >
-                {link.label}
-              </NavLink>
-            ))}
+            <Link
+              className="nav-dock-brand"
+              to="/"
+              aria-label="Diego Rebuá, início"
+              onMouseEnter={() => syncActiveLens(false)}
+            >
+              <span className="brand-wordmark" aria-hidden="true">DR<span className="accent-period">.</span></span>
+            </Link>
+            <span className="nav-dock-divider" aria-hidden="true" />
+            <div
+              ref={dockLinksRef}
+              className="nav-dock-links"
+              onMouseLeave={() => syncActiveLens(false)}
+            >
+              <span ref={lensRef} className="nav-dock-lens" aria-hidden="true" />
+              {navigationLinks.map(link => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.to === '/'}
+                  ref={el => {
+                    if (el) linkRefs.current.set(link.to, el);
+                    else linkRefs.current.delete(link.to);
+                  }}
+                  onMouseEnter={event => moveLensTo(event.currentTarget, false)}
+                  onFocus={event => moveLensTo(event.currentTarget, false)}
+                  className={({ isActive }) => `nav-dock-link${isActive ? ' is-active' : ''}`}
+                >
+                  {link.label}
+                </NavLink>
+              ))}
+            </div>
           </nav>
 
           <nav className="nav-actions" aria-label="Navegação principal">
