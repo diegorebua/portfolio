@@ -9,7 +9,7 @@ import useScrollReveal from './hooks/useScrollReveal';
 import useGlassInteractions from './hooks/useGlassInteractions';
 import HomeView from './views/HomeView';
 import AboutView from './views/AboutView';
-import SkillsView from './views/SkillsView';
+import CapabilitiesView from './views/CapabilitiesView';
 import ProjectsView from './views/ProjectsView';
 import ExperienceView from './views/ExperienceView';
 import ContactView from './views/ContactView';
@@ -17,7 +17,7 @@ import ContactView from './views/ContactView';
 const titles: Record<string, string> = {
   '/': 'Diego Rebuá — Desenvolvedor Full Stack',
   '/sobre': 'Sobre — Diego Rebuá',
-  '/stack': 'Stack — Diego Rebuá',
+  '/atuacao': 'Atuação — Diego Rebuá',
   '/projetos': 'Projetos — Diego Rebuá',
   '/trajetoria': 'Trajetória — Diego Rebuá',
   '/contato': 'Contato — Diego Rebuá',
@@ -46,12 +46,13 @@ function Site() {
         <Routes>
           <Route path="/" element={<HomeView />} />
           <Route path="/sobre" element={<AboutView />} />
-          <Route path="/stack" element={<SkillsView />} />
+          <Route path="/atuacao" element={<CapabilitiesView />} />
           <Route path="/projetos" element={<ProjectsView />} />
           <Route path="/trajetoria" element={<ExperienceView />} />
           <Route path="/contato" element={<ContactView />} />
           <Route path="/about" element={<Navigate to="/sobre" replace />} />
-          <Route path="/skills" element={<Navigate to="/stack" replace />} />
+          <Route path="/stack" element={<Navigate to="/atuacao" replace />} />
+          <Route path="/skills" element={<Navigate to="/atuacao" replace />} />
           <Route path="/projects" element={<Navigate to="/projetos" replace />} />
           <Route path="/experience" element={<Navigate to="/trajetoria" replace />} />
           <Route path="/contact" element={<Navigate to="/contato" replace />} />

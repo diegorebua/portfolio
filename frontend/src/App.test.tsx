@@ -10,7 +10,7 @@ import { PROJECTS, SKILLS } from './constants';
 const routes = [
   { path: '/', headingId: 'home-title', heading: 'Diego' },
   { path: '/sobre', headingId: 'about-title', heading: 'Prazer, Diego' },
-  { path: '/stack', headingId: 'skills-title', heading: 'Minha stack' },
+  { path: '/atuacao', headingId: 'capabilities-title', heading: 'Atuação' },
   { path: '/projetos', headingId: 'projects-title', heading: 'Projetos' },
   { path: '/trajetoria', headingId: 'experience-title', heading: 'Trajetória' },
   { path: '/contato', headingId: 'contact-title', heading: 'Vamos conversar' },

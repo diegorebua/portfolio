@@ -17,6 +17,21 @@ export interface Skill {
   roleTag?: string;
 }
 
+export interface CapabilityPillar {
+  title: string;
+  detail: string;
+}
+
+export interface CapabilityGroup {
+  id: string;
+  eyebrow: string;
+  titlePrefix: string;
+  titleEmphasis: string;
+  summary: string;
+  pillars: CapabilityPillar[];
+  tools: string[];
+}
+
 export interface Experience {
   company: string;
   role: string;
