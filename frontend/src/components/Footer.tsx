@@ -1,16 +1,72 @@
 import ArrowIcon from './ArrowIcon';
-import { Link } from 'react-router-dom';
-import { EMAIL } from '../constants';
+import { Link, useLocation } from 'react-router-dom';
+
+type FooterPrompt = {
+  eyebrow: string;
+  lineOne: string;
+  lineTwoPrefix?: string;
+  emphasis: string;
+  to: string;
+};
+
+const footerByRoute: Record<string, FooterPrompt> = {
+  '/': {
+    eyebrow: 'PRÓXIMO · 01 / PORTFÓLIO',
+    lineOne: 'Explore os projetos',
+    emphasis: 'em detalhe',
+    to: '/projetos',
+  },
+  '/projetos': {
+    eyebrow: 'PRÓXIMO · 02 / PERFIL',
+    lineOne: 'Conheça quem está',
+    emphasis: 'por trás disso',
+    to: '/sobre',
+  },
+  '/sobre': {
+    eyebrow: 'PRÓXIMO · 03 / ATUAÇÃO',
+    lineOne: 'Veja onde gero',
+    lineTwoPrefix: 'mais ',
+    emphasis: 'impacto',
+    to: '/atuacao',
+  },
+  '/atuacao': {
+    eyebrow: 'PRÓXIMO · 04 / PERCURSO',
+    lineOne: 'Onde tudo isso virou',
+    emphasis: 'experiência real',
+    to: '/trajetoria',
+  },
+  '/trajetoria': {
+    eyebrow: 'PRÓXIMO · 05 / CONTATO',
+    lineOne: 'Vamos criar algo',
+    lineTwoPrefix: 'que faça ',
+    emphasis: 'sentido',
+    to: '/contato',
+  },
+  '/contato': {
+    eyebrow: 'VOLTAR AO INÍCIO · 00',
+    lineOne: 'Rever o portfólio',
+    emphasis: 'do começo',
+    to: '/',
+  },
+};
 
 export default function Footer() {
+  const { pathname } = useLocation();
+  const prompt = footerByRoute[pathname] ?? footerByRoute['/'];
+
   return (
     <footer className="site-footer">
       <div className="container footer-main">
         <div>
-          <p className="eyebrow">TEM ALGO EM MENTE?</p>
-          <Link className="footer-title" to="/contato">Vamos criar algo<br />que faça <em className="editorial-serif">sentido</em> <span aria-hidden="true"><ArrowIcon /></span></Link>
+          <p className="eyebrow">{prompt.eyebrow}</p>
+          <Link className="footer-title" to={prompt.to}>
+            {prompt.lineOne}
+            <br />
+            {prompt.lineTwoPrefix}
+            <em className="editorial-serif">{prompt.emphasis}</em>{' '}
+            <span aria-hidden="true"><ArrowIcon /></span>
+          </Link>
         </div>
-        <a className="footer-email" href={`mailto:${EMAIL}`} data-glass-surface data-magnetic>{EMAIL}</a>
       </div>
       <div className="container footer-bottom layout-cluster">
         <span>© {new Date().getFullYear()} Diego Rebuá</span>
