@@ -8,9 +8,9 @@ export default function Footer() {
       <div className="container footer-main">
         <div>
           <p className="eyebrow">TEM ALGO EM MENTE?</p>
-          <Link className="footer-title" to="/contato">Vamos criar algo<br />que faça sentido <span aria-hidden="true"><ArrowIcon /></span></Link>
+          <Link className="footer-title" to="/contato">Vamos criar algo<br />que faça <em className="editorial-serif">sentido</em> <span aria-hidden="true"><ArrowIcon /></span></Link>
         </div>
-        <a className="footer-email" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <a className="footer-email" href={`mailto:${EMAIL}`} data-glass-surface data-magnetic>{EMAIL}</a>
       </div>
       <div className="container footer-bottom layout-cluster">
         <span>© {new Date().getFullYear()} Diego Rebuá</span>

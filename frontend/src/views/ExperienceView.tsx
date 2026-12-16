@@ -11,7 +11,7 @@ export default function ExperienceView() {
       <div className="experience-list">
         {EXPERIENCES.map((experience, index) => <article className="experience-item layout-grid layout-grid--experience" key={`${experience.company}-${experience.role}`}>
           <div className="experience-period"><span className="eyebrow">0{index + 1} / EXPERIÊNCIA</span><span>{experience.period}</span></div>
-          <div className="experience-details"><h2>{experience.role}</h2><p className="experience-company">{experience.company}</p><ul>{experience.description.map(item => <li key={item}>{item}</li>)}</ul></div>
+          <div className="experience-details" data-glass-surface><h2>{experience.role}</h2><p className="experience-company">{experience.company}</p><ul>{experience.description.map(item => <li key={item}>{item}</li>)}</ul></div>
         </article>)}
       </div>
     </section>

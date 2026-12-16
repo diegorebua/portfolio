@@ -15,9 +15,23 @@ export default function ProjectCard({ project, index, compact = false }: Props) 
   return (
     <article className={`work-card${compact ? ' work-card-compact' : ''}`}>
       <div className="work-card-meta"><span>{String(index + 1).padStart(2, '0')} / PROJETO</span><span>FULL STACK</span></div>
-      <a className="work-visual" href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${project.title} em nova aba`}>
-        <img key={images[activeImage]} className={!compact && images.length > 1 ? 'work-gallery-image' : undefined} src={images[activeImage]} alt={`Captura ${activeImage + 1} de ${images.length} do projeto ${project.title}`} loading={index === 0 ? 'eager' : 'lazy'} />
-        <span className="work-visual-arrow" aria-hidden="true"><ArrowIcon /></span>
+      <a
+        className="work-visual"
+        href={project.link}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Abrir ${project.title} em nova aba`}
+        data-cursor="project"
+        data-glass-surface
+      >
+        <img
+          key={images[activeImage]}
+          className={!compact && images.length > 1 ? 'work-gallery-image' : undefined}
+          src={images[activeImage]}
+          alt={`Captura ${activeImage + 1} de ${images.length} do projeto ${project.title}`}
+          loading={index === 0 ? 'eager' : 'lazy'}
+        />
+        <span className="work-visual-arrow" aria-hidden="true" data-magnetic data-magnetic-strength="0.32"><ArrowIcon /></span>
       </a>
       <div className="work-card-heading">
         <h3>{project.title}</h3>
@@ -25,8 +39,19 @@ export default function ProjectCard({ project, index, compact = false }: Props) 
       {!compact && <p className="work-description">{project.description}</p>}
       <div className="work-tags">{project.tech.slice(0, compact ? 3 : undefined).map(tech => <span key={tech}>{tech}</span>)}</div>
       {!compact && images.length > 1 && (
-        <div className="work-gallery" role="group" aria-label={`Imagens de ${project.title}`}>
-          {images.map((image, imageIndex) => <button key={image} type="button" className={activeImage === imageIndex ? 'is-active' : ''} onClick={() => setActiveImage(imageIndex)} aria-label={`Mostrar imagem ${imageIndex + 1} de ${images.length}`} aria-pressed={activeImage === imageIndex}><img src={image} alt="" loading="lazy" /></button>)}
+        <div className="work-gallery" role="group" aria-label={`Imagens de ${project.title}`} data-glass-surface>
+          {images.map((image, imageIndex) => (
+            <button
+              key={image}
+              type="button"
+              className={activeImage === imageIndex ? 'is-active' : ''}
+              onClick={() => setActiveImage(imageIndex)}
+              aria-label={`Mostrar imagem ${imageIndex + 1} de ${images.length}`}
+              aria-pressed={activeImage === imageIndex}
+            >
+              <img src={image} alt="" loading="lazy" />
+            </button>
+          ))}
         </div>
       )}
     </article>

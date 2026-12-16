@@ -32,12 +32,12 @@ export default function ContactView() {
         <h1 id="contact-title">Vamos conversar<span className="accent-period">.</span></h1>
         <p>Tem um projeto, uma oportunidade ou uma boa ideia? Me conte o que você tem em mente.</p>
       </header>
-      <div className="contact-panel">
+      <div className="contact-panel" data-glass-surface>
         <p className="eyebrow">MEU E-MAIL</p>
         <a className="contact-email" href={`mailto:${EMAIL}`}>{EMAIL}<span aria-hidden="true"><ArrowIcon /></span></a>
-        <button className="copy-button" type="button" onClick={copyEmail} aria-live="polite">{copied ? 'E-mail copiado ✓' : <>Copiar endereço <ArrowIcon /></>}</button>
+        <button className={`copy-button${copied ? ' is-copied' : ''}`} type="button" onClick={copyEmail} aria-live="polite" data-glass-surface data-magnetic>{copied ? 'E-mail copiado ✓' : <>Copiar endereço <ArrowIcon /></>}</button>
       </div>
-      <div className="contact-bottom"><p>Também estou por aqui:</p><div>{socials.map(social => <a key={social.label} href={social.url} target="_blank" rel="noopener noreferrer">{social.label} <ArrowIcon /></a>)}</div></div>
+      <div className="contact-bottom"><p>Também estou por aqui:</p><div>{socials.map(social => <a key={social.label} href={social.url} target="_blank" rel="noopener noreferrer" data-glass-surface data-magnetic>{social.label} <ArrowIcon /></a>)}</div></div>
     </section>
   );
 }

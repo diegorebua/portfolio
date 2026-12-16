@@ -2,7 +2,11 @@ import { useEffect, useRef } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import LiquidBackdrop from './components/LiquidBackdrop';
+import LiquidCursor from './components/LiquidCursor';
+import useSmoothScroll from './hooks/useSmoothScroll';
 import useScrollReveal from './hooks/useScrollReveal';
+import useGlassInteractions from './hooks/useGlassInteractions';
 import HomeView from './views/HomeView';
 import AboutView from './views/AboutView';
 import SkillsView from './views/SkillsView';
@@ -25,13 +29,18 @@ function Site() {
 
   useEffect(() => {
     document.title = titles[pathname] ?? 'Diego Rebuá';
-    window.scrollTo(0, 0);
   }, [pathname]);
 
+  useSmoothScroll(pathname);
   useScrollReveal(shellRef, pathname);
+  useGlassInteractions(shellRef, pathname);
 
   return (
     <div ref={shellRef} className="site-shell">
+      <LiquidBackdrop />
+      <div className="film-grain" aria-hidden="true" />
+      <div className="scroll-progress" aria-hidden="true" />
+      <LiquidCursor />
       <Navbar />
       <main id="main-content">
         <Routes>

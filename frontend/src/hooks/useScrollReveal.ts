@@ -1,84 +1,240 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import type { RefObject } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-// Cards and image frames reveal as units; their children must not animate twice.
-const targets = [
-  'h1', 'h2', 'h3', 'p', 'main figure', '.hero-portrait',
-  '.work-card', '.skill-row', '.experience-item', '.about-principles > div',
-  '.project-section-index', '.work-tags', '.work-gallery',
-  '.text-link', '.contact-email', '.copy-button', '.contact-bottom > div',
-  '.skill-group-intro > .eyebrow', '.footer-title', '.footer-email', '.footer-bottom > *',
-].join(', ');
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, route: string) {
-  const revealed = useRef(new WeakSet<Element>());
-
   useEffect(() => {
     const container = root.current;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!container || motion.matches || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+    if (!container) return;
 
-    const candidates = Array.from(container.querySelectorAll<HTMLElement>(targets))
-      .filter(element => element.closest('main, footer') && !element.matches('.hero-title, .hero-portrait'));
-    const candidateSet = new Set(candidates);
-    const elements = candidates.filter(element => {
-      if (revealed.current.has(element)) return false;
-      for (let parent = element.parentElement; parent && parent !== container; parent = parent.parentElement) {
-        if (candidateSet.has(parent)) return false;
-      }
-      return true;
-    });
-    const order = new Map(elements.map((element, index) => [element, index]));
-    const animations = new Map<HTMLElement, Animation>();
-    const observer = new IntersectionObserver(entries => {
-      const visible = entries.filter(entry => entry.isIntersecting)
-        .sort((a, b) => order.get(a.target as HTMLElement)! - order.get(b.target as HTMLElement)!);
-      visible.forEach((entry, index) => {
-        const element = entry.target as HTMLElement;
-        observer.unobserve(element);
-        revealed.current.add(element);
-        element.classList.remove('reveal-pending');
-        const animation = element.animate(
-          [{ opacity: 0, translate: '0 20px' }, { opacity: 1, translate: '0 0' }],
-          { duration: 550, delay: index * 70, easing: 'ease-out', fill: 'backwards' },
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reducedMotion.matches) return;
+
+    const ctx = gsap.context(() => {
+      const main = container.querySelector<HTMLElement>('main');
+
+      // 1. Subtle fluid route entrance
+      if (main) {
+        gsap.fromTo(
+          main,
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity' },
         );
-        animations.set(element, animation);
-        animation.onfinish = () => animations.delete(element);
-      });
-    }, { threshold: 0, rootMargin: '0px 0px -20px 0px' });
+      }
 
-    elements.forEach(element => {
-      element.classList.add('reveal-pending');
-      observer.observe(element);
-    });
+      // 2. Hero choreographed entrance + scroll-linked parallax
+      const hero = container.querySelector<HTMLElement>('.home-hero');
+      if (hero) {
+        const heroTl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+        const portrait = hero.querySelector<HTMLElement>('.hero-portrait');
+        const intro = hero.querySelector<HTMLElement>('.hero-intro');
+        const titleSpans = hero.querySelectorAll<HTMLElement>('.hero-title > span');
+        const detail = hero.querySelector<HTMLElement>('.hero-detail');
+        const footline = hero.querySelector<HTMLElement>('.hero-footline');
 
-    // Keyboard navigation must never land on an invisible control.
-    const handleFocus = (event: FocusEvent) => {
-      const focused = event.target;
-      if (!(focused instanceof Element)) return;
-      for (const element of elements) {
-        if (element === focused || element.contains(focused)) {
-          observer.unobserve(element);
-          revealed.current.add(element);
-          element.classList.remove('reveal-pending');
-          animations.get(element)?.cancel();
-          animations.delete(element);
+        if (portrait) {
+          heroTl.fromTo(
+            portrait,
+            { opacity: 0, scale: 1.07 },
+            { opacity: 1, scale: 1, duration: 1.35, ease: 'power3.out', clearProps: 'opacity' },
+            0,
+          );
+        }
+        if (intro) {
+          heroTl.fromTo(
+            intro,
+            { opacity: 0, y: 18 },
+            { opacity: 1, y: 0, duration: 0.8, clearProps: 'transform,opacity' },
+            0.08,
+          );
+        }
+        if (titleSpans.length) {
+          heroTl.fromTo(
+            titleSpans,
+            { opacity: 0, yPercent: 48, clipPath: 'inset(0 0 100% 0)' },
+            {
+              opacity: 1,
+              yPercent: 0,
+              clipPath: 'inset(0 0 0% 0)',
+              duration: 1.05,
+              stagger: 0.12,
+              clearProps: 'transform,opacity,clipPath',
+            },
+            0.16,
+          );
+        }
+        if (detail) {
+          heroTl.fromTo(
+            detail,
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 0.85, clearProps: 'transform,opacity' },
+            0.42,
+          );
+        }
+        if (footline) {
+          heroTl.fromTo(
+            footline,
+            { opacity: 0, y: 14 },
+            { opacity: 1, y: 0, duration: 0.75, clearProps: 'transform,opacity' },
+            0.55,
+          );
+        }
+
+        // Scroll-linked parallax on the Hero portrait and typography
+        if (portrait) {
+          gsap.to(portrait, {
+            yPercent: 12,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: hero,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
+        }
+        const heroCopy = hero.querySelector<HTMLElement>('.hero-copy');
+        if (heroCopy) {
+          gsap.to(heroCopy, {
+            y: -36,
+            opacity: 0.45,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: hero,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
         }
       }
+
+      // 3. Masked editorial heading reveals
+      const maskedHeadings = Array.from(
+        container.querySelectorAll<HTMLElement>(
+          '.page-heading h1, .section-heading h2, .statement-text, .about-content h2, .footer-title',
+        ),
+      );
+      for (const heading of maskedHeadings) {
+        const isAboveFold = Boolean(heading.closest('.page-heading'));
+        gsap.fromTo(
+          heading,
+          { opacity: 0, y: 34, clipPath: 'inset(0 0 100% 0)' },
+          {
+            opacity: 1,
+            y: 0,
+            clipPath: 'inset(0 0 0% 0)',
+            duration: 0.95,
+            ease: 'power4.out',
+            clearProps: 'transform,opacity,clipPath',
+            ...(isAboveFold
+              ? { delay: 0.08 }
+              : {
+                  scrollTrigger: {
+                    trigger: heading,
+                    start: 'top 90%',
+                    once: true,
+                    fastScrollEnd: true,
+                  },
+                }),
+          },
+        );
+      }
+
+      // 4. Internal image parallax inside project frames and portrait
+      const parallaxImages = Array.from(
+        container.querySelectorAll<HTMLElement>('.work-visual img, .about-portrait-frame img'),
+      );
+      for (const image of parallaxImages) {
+        const frame = image.closest<HTMLElement>('.work-visual, .about-portrait-frame');
+        if (!frame) continue;
+        gsap.fromTo(
+          image,
+          { yPercent: -5 },
+          {
+            yPercent: 5,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: frame,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.6,
+            },
+          },
+        );
+      }
+
+      // 5. Architectural scroll reveals for surfaces, rows and links
+      const revealBlocks = Array.from(
+        container.querySelectorAll<HTMLElement>(
+          [
+            '.page-heading .eyebrow',
+            '.page-heading > p:last-child',
+            '.project-section-index',
+            '.work-card',
+            '.about-portrait',
+            '.about-principles',
+            '.skill-group-intro',
+            '.skill-row',
+            '.experience-item',
+            '.contact-panel',
+            '.contact-bottom',
+            '.statement-section .eyebrow',
+            '.statement-section .text-link',
+            '.home-projects-action',
+            '.footer-email',
+            '.footer-bottom',
+          ].join(', '),
+        ),
+      );
+
+      for (const block of revealBlocks) {
+        const isPageIntro = Boolean(block.closest('.page-heading'));
+        gsap.fromTo(
+          block,
+          { opacity: 0, y: 26 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.78,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            ...(isPageIntro
+              ? { delay: 0.18 }
+              : {
+                  scrollTrigger: {
+                    trigger: block,
+                    start: 'top 92%',
+                    once: true,
+                    fastScrollEnd: true,
+                  },
+                }),
+          },
+        );
+      }
+    }, container);
+
+    // Keyboard navigation must never land on a hidden animated control.
+    const handleFocus = (event: FocusEvent) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const animatedAncestor = target.closest<HTMLElement>('.work-card, .contact-panel, .experience-item, .skill-row');
+      gsap.set([target, ...(animatedAncestor ? [animatedAncestor] : [])], {
+        opacity: 1,
+        y: 0,
+        clipPath: 'none',
+      });
     };
-    const showAll = () => {
-      observer.disconnect();
-      elements.forEach(element => element.classList.remove('reveal-pending'));
-      animations.forEach(animation => animation.cancel());
-      animations.clear();
-    };
-    const handleMotion = () => { if (motion.matches) showAll(); };
     container.addEventListener('focusin', handleFocus);
-    motion.addEventListener('change', handleMotion);
+
     return () => {
-      showAll();
       container.removeEventListener('focusin', handleFocus);
-      motion.removeEventListener('change', handleMotion);
+      ctx.revert();
     };
   }, [root, route]);
 }
