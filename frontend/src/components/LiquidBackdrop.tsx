@@ -119,9 +119,10 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string):
 
 // Software rasterizers (no GPU) spend ~70 ms per full-screen frame on the CPU.
 const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software|basic render/i;
-// Ambient motion is slow enough that 30 fps is indistinguishable from 60.
-const FRAME_INTERVAL = 1000 / 30;
-const MAX_PIXEL_RATIO = 1;
+const STATIC_PIXEL_RATIO = 1;
+// The live field runs at the display's refresh rate. It is soft enough to be drawn with
+// half the pixels, so 60 fps costs the same as 30 fps at full resolution.
+const LIVE_PIXEL_RATIO = 0.7;
 
 function isSoftwareRenderer(gl: WebGLRenderingContext): boolean {
   const info = gl.getExtension('WEBGL_debug_renderer_info');
@@ -201,8 +202,10 @@ export default function LiquidBackdrop() {
     let lastFrame = 0;
     let loadTimer = 0;
 
+    const allowsMotion = () => !staticOnly && richEffects.matches && !reducedMotion.matches;
+
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+      const dpr = Math.min(window.devicePixelRatio || 1, allowsMotion() ? LIVE_PIXEL_RATIO : STATIC_PIXEL_RATIO);
       const width = Math.max(1, Math.floor(window.innerWidth * dpr));
       const height = Math.max(1, Math.floor(window.innerHeight * dpr));
       // Mobile URL bars resize the viewport mid-scroll; the soft static frame can stretch instead of re-rendering.
@@ -228,7 +231,7 @@ export default function LiquidBackdrop() {
       scrollRatio = window.scrollY / maxScroll;
     };
 
-    const canAnimate = () => !staticOnly && richEffects.matches && !reducedMotion.matches && !document.hidden;
+    const canAnimate = () => allowsMotion() && !document.hidden;
 
     const render = (now: number) => {
       const elapsed = (now - startTime) * 0.001;
@@ -247,10 +250,7 @@ export default function LiquidBackdrop() {
       }
       frameId = window.requestAnimationFrame(draw);
       // The pointer easing below assumes the original 60 fps step; apply it per elapsed frame.
-      const delta = now - lastFrame;
-      // 1 ms of slack keeps vsync jitter from skipping every other eligible frame.
-      if (delta < FRAME_INTERVAL - 1) return;
-      const steps = Math.min(delta / (1000 / 60), 4);
+      const steps = Math.min((now - lastFrame) / (1000 / 60), 4);
       const ease = 1 - Math.pow(1 - 0.025, steps);
       lastFrame = now;
       pointer.x += (pointer.targetX - pointer.x) * ease;
@@ -277,6 +277,7 @@ export default function LiquidBackdrop() {
     };
 
     const handleMotionChange = () => {
+      resize();
       if (!canAnimate()) {
         if (frameId) {
           window.cancelAnimationFrame(frameId);
