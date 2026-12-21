@@ -1,0 +1,22 @@
+# Diego Rebuá
+
+> Portfólio de Diego Rebuá, desenvolvedor full stack em São Paulo. Desenvolve sites, sistemas e experiências digitais que unem funcionalidade, estética e resultado.
+
+## Páginas
+
+- [Início](https://diegorebua.com/): apresentação e projetos em destaque.
+- [Sobre](https://diegorebua.com/sobre): trabalho entre produto, interface e infraestrutura.
+- [Atuação](https://diegorebua.com/atuacao): como desenha, constrói e coloca sistemas no ar.
+- [Projetos](https://diegorebua.com/projetos): seleção de produtos construídos, do conceito à entrega.
+- [Trajetória](https://diegorebua.com/trajetoria): experiência profissional.
+- [Contato](https://diegorebua.com/contato): canais para projetos e oportunidades.
+
+## Projetos
+
+- [Site Institucional Dra. Milena Takenaka](https://dramilenatakenaka.com): site institucional para consultório odontológico, com Vue 3, TypeScript e Docker.
+- [Nozzle Lab](https://nozzle-qmu.pages.dev): plataforma de gestão para negócios de impressão 3D, com React, NestJS, TypeScript, PostgreSQL e Prisma.
+
+## Links
+
+- [GitHub](https://github.com/diegorebua)
+- [LinkedIn](https://www.linkedin.com/in/diegorebu%C3%A1/)
