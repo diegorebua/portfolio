@@ -70,7 +70,7 @@ export default function Footer() {
       </div>
       <div className="container footer-bottom layout-cluster">
         <span>© {new Date().getFullYear()} Diego Rebuá</span>
-        <span>Desenvolvido com atenção aos detalhes.</span>
+        <span className="footer-credit">Desenvolvido com atenção aos detalhes.</span>
         <div className="footer-socials">
           <a href="https://github.com/diegorebua" target="_blank" rel="noopener noreferrer">GitHub <ArrowIcon /></a>
           <a href="https://www.linkedin.com/in/diegorebu%C3%A1/" target="_blank" rel="noopener noreferrer">LinkedIn <ArrowIcon /></a>

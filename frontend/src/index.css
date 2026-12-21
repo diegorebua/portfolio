@@ -888,6 +888,9 @@ img { display: block; max-width: 100%; }
 .footer-socials { display: flex; flex-wrap: wrap; gap: 1.25rem; }
 .footer-socials a { gap: 0.3em; transition: color 180ms ease; }
 .footer-socials a:hover { color: #F5F5F3; }
+@media (width < 40rem) {
+  .footer-credit, .footer-socials { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
