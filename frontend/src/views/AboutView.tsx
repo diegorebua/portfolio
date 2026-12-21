@@ -12,7 +12,7 @@ export default function AboutView() {
       </header>
       <div className="about-grid layout-grid layout-grid--about">
         <figure className="about-portrait">
-          <div className="about-portrait-frame"><img src="/assets/profile.jpeg" alt="Retrato de Diego Rebuá" width="960" height="1280" /></div>
+          <div className="about-portrait-frame"><img src="/assets/profile.webp" alt="Retrato de Diego Rebuá" width="960" height="1280" /></div>
           <figcaption>Diego Rebuá · São Paulo, Brasil</figcaption>
         </figure>
         <div className="about-content">

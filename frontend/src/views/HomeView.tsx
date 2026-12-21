@@ -7,7 +7,7 @@ export default function HomeView() {
   return (
     <>
       <section className="home-hero" aria-labelledby="home-title">
-        <div className="hero-portrait" aria-hidden="true"><img src="/assets/profile.jpeg" alt="" /></div>
+        <div className="hero-portrait" aria-hidden="true"><img src="/assets/profile.webp" alt="" width="960" height="1280" fetchPriority="high" /></div>
         <div className="container hero-inner">
           <div className="hero-copy">
             <p className="eyebrow hero-intro" data-glass-surface>DESENVOLVEDOR FULL STACK <span aria-hidden="true"><ArrowIcon direction="right" /></span></p>

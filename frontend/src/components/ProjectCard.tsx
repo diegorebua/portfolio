@@ -2,6 +2,10 @@ import ArrowIcon from './ArrowIcon';
 import { useState } from 'react';
 import type { Project } from '../types';
 
+// Each WebP has a 1280w master and a 640w variant with the "-640" suffix.
+const smallVariant = (src: string) => src.replace(/\.webp$/, '-640.webp');
+const srcSetFor = (src: string) => `${smallVariant(src)} 640w, ${src} 1280w`;
+
 type Props = {
   project: Project;
   index: number;
@@ -28,8 +32,11 @@ export default function ProjectCard({ project, index, compact = false }: Props) 
           key={images[activeImage]}
           className={!compact && images.length > 1 ? 'work-gallery-image' : undefined}
           src={images[activeImage]}
+          srcSet={srcSetFor(images[activeImage])}
+          sizes={compact ? '(min-width: 64rem) 40rem, 100vw' : '(min-width: 80rem) 80rem, 100vw'}
           alt={`Captura ${activeImage + 1} de ${images.length} do projeto ${project.title}`}
           loading={index === 0 ? 'eager' : 'lazy'}
+          decoding="async"
         />
         <span className="work-visual-arrow" aria-hidden="true" data-magnetic data-magnetic-strength="0.32"><ArrowIcon /></span>
       </a>
@@ -49,7 +56,7 @@ export default function ProjectCard({ project, index, compact = false }: Props) 
               aria-label={`Mostrar imagem ${imageIndex + 1} de ${images.length}`}
               aria-pressed={activeImage === imageIndex}
             >
-              <img src={image} alt="" loading="lazy" />
+              <img src={smallVariant(image)} alt="" loading="lazy" decoding="async" />
             </button>
           ))}
         </div>

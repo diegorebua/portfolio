@@ -955,7 +955,7 @@ img { display: block; max-width: 100%; }
   .hero-portrait img { display: none; }
   .hero-portrait::before {
     content: ''; position: absolute; inset: 0 0 0 28%;
-    background: url('/assets/profile.jpeg') right 2% / cover no-repeat;
+    background: url('/assets/profile.webp') right 2% / cover no-repeat;
     filter: grayscale(1) brightness(0.58) contrast(1.28);
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.4) 22%, #000 48%, #000 100%);
     mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.4) 22%, #000 48%, #000 100%);

@@ -7,7 +7,7 @@ export const PROJECTS: Project[] = [
     title: 'Site Institucional Dra. Milena Takenaka',
     description: 'Site institucional para consultório odontológico. Interface rápida, totalmente responsiva e com foco direto no agendamento de consultas. Desenvolvido com Vue 3, TypeScript e containerizado com Docker.',
     tech: ['Vue 3', 'TypeScript', 'Node.js', 'Tailwind CSS', 'Docker'],
-    image: '/assets/dramilenatakenaka/dramilenatakenaka.jpeg',
+    image: '/assets/dramilenatakenaka/dramilenatakenaka.webp',
     link: 'https://dramilenatakenaka.com',
     category: 'fullstack'
   },
@@ -16,8 +16,8 @@ export const PROJECTS: Project[] = [
     title: 'Nozzle Lab',
     description: 'Plataforma de gestão para negócios de impressão 3D. Reúne pedidos, clientes, estoque de filamentos, impressoras e despesas em um só lugar, com indicadores para acompanhar a operação.',
     tech: ['React', 'NestJS', 'TypeScript', 'PostgreSQL', 'Prisma', 'Docker'],
-    image: '/assets/nozzle/nozzle-1.png',
-    images: ['/assets/nozzle/nozzle-1.png', '/assets/nozzle/nozzle-2.png', '/assets/nozzle/nozzle-3.png', '/assets/nozzle/nozzle-4.png'],
+    image: '/assets/nozzle/nozzle-1.webp',
+    images: ['/assets/nozzle/nozzle-1.webp', '/assets/nozzle/nozzle-2.webp', '/assets/nozzle/nozzle-3.webp', '/assets/nozzle/nozzle-4.webp'],
     link: 'https://nozzle-qmu.pages.dev',
     category: 'fullstack'
   }
