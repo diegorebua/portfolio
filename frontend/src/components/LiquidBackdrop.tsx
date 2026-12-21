@@ -116,6 +116,18 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string):
   return shader;
 }
 
+// Software rasterizers (no GPU) spend ~70 ms per full-screen frame on the CPU.
+const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+// Ambient motion is slow enough that 30 fps is indistinguishable from 60.
+const FRAME_INTERVAL = 1000 / 30;
+const MAX_PIXEL_RATIO = 1;
+
+function isSoftwareRenderer(gl: WebGLRenderingContext): boolean {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  return typeof renderer === 'string' && SOFTWARE_RENDERER.test(renderer);
+}
+
 export default function LiquidBackdrop() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -123,14 +135,18 @@ export default function LiquidBackdrop() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const gl = canvas.getContext('webgl', {
+    const contextOptions: WebGLContextAttributes = {
       alpha: false,
       antialias: false,
       depth: false,
       stencil: false,
       powerPreference: 'low-power',
-    });
+    };
+    // Without hardware acceleration, draw a single static frame instead of animating.
+    const acceleratedGl = canvas.getContext('webgl', { ...contextOptions, failIfMajorPerformanceCaveat: true });
+    const gl = acceleratedGl ?? canvas.getContext('webgl', contextOptions);
     if (!gl) return;
+    const staticOnly = !acceleratedGl || isSoftwareRenderer(gl);
 
     const vertexShader = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
     const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
@@ -179,15 +195,19 @@ export default function LiquidBackdrop() {
     let scrollRatio = 0;
     let frameId = 0;
     let startTime = performance.now();
+    let lastFrame = 0;
+    let loadTimer = 0;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
       const width = Math.max(1, Math.floor(window.innerWidth * dpr));
       const height = Math.max(1, Math.floor(window.innerHeight * dpr));
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
         gl.viewport(0, 0, width, height);
+        // Resizing clears the canvas; repaint when no animation loop will do it.
+        if (!frameId) render(performance.now());
       }
     };
 
@@ -202,9 +222,9 @@ export default function LiquidBackdrop() {
       scrollRatio = window.scrollY / maxScroll;
     };
 
-    const draw = (now: number) => {
-      pointer.x += (pointer.targetX - pointer.x) * 0.025;
-      pointer.y += (pointer.targetY - pointer.y) * 0.025;
+    const canAnimate = () => !staticOnly && !reducedMotion.matches && !document.hidden;
+
+    const render = (now: number) => {
       const elapsed = (now - startTime) * 0.001;
 
       gl.uniform1f(timeLocation, elapsed);
@@ -212,17 +232,30 @@ export default function LiquidBackdrop() {
       gl.uniform2f(mouseLocation, pointer.x, pointer.y);
       gl.uniform1f(scrollLocation, scrollRatio);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
+    };
 
-      if (!reducedMotion.matches && !document.hidden) {
-        frameId = window.requestAnimationFrame(draw);
-      } else {
+    const draw = (now: number) => {
+      if (!canAnimate()) {
         frameId = 0;
+        return;
       }
+      frameId = window.requestAnimationFrame(draw);
+      // The pointer easing below assumes the original 60 fps step; apply it per elapsed frame.
+      const delta = now - lastFrame;
+      // 1 ms of slack keeps vsync jitter from skipping every other eligible frame.
+      if (delta < FRAME_INTERVAL - 1) return;
+      const steps = Math.min(delta / (1000 / 60), 4);
+      const ease = 1 - Math.pow(1 - 0.025, steps);
+      lastFrame = now;
+      pointer.x += (pointer.targetX - pointer.x) * ease;
+      pointer.y += (pointer.targetY - pointer.y) * ease;
+      render(now);
     };
 
     const startLoop = () => {
-      if (frameId) return;
+      if (frameId || !canAnimate()) return;
       startTime = performance.now();
+      lastFrame = 0;
       frameId = window.requestAnimationFrame(draw);
     };
 
@@ -232,7 +265,7 @@ export default function LiquidBackdrop() {
           window.cancelAnimationFrame(frameId);
           frameId = 0;
         }
-      } else if (!reducedMotion.matches) {
+      } else {
         startLoop();
       }
     };
@@ -243,15 +276,22 @@ export default function LiquidBackdrop() {
           window.cancelAnimationFrame(frameId);
           frameId = 0;
         }
-        draw(performance.now());
-      } else if (!document.hidden) {
+        render(performance.now());
+      } else {
         startLoop();
       }
     };
 
     resize();
     handleScroll();
-    draw(performance.now());
+    render(performance.now());
+
+    // Keep the first frame static until the page has loaded, so animation never competes with it.
+    const startAfterLoad = () => {
+      loadTimer = window.setTimeout(startLoop, 0);
+    };
+    if (document.readyState === 'complete') startAfterLoad();
+    else window.addEventListener('load', startAfterLoad, { once: true });
 
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -261,6 +301,8 @@ export default function LiquidBackdrop() {
 
     return () => {
       if (frameId) window.cancelAnimationFrame(frameId);
+      window.clearTimeout(loadTimer);
+      window.removeEventListener('load', startAfterLoad);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('scroll', handleScroll);
