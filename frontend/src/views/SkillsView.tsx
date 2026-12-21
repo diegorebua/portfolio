@@ -12,7 +12,7 @@ export default function SkillsView() {
     <section className="page container" aria-labelledby="skills-title">
       <header className="page-heading">
         <p className="eyebrow">FERRAMENTAS / 03</p>
-        <h1 id="skills-title">Minha stack<span className="accent-period">.</span></h1>
+        <h1 id="skills-title">Minha stack</h1>
         <p>Escolho tecnologias pelo problema que resolvem. Estas são as que uso com mais frequência para criar produtos completos.</p>
       </header>
       <div className="skill-groups">

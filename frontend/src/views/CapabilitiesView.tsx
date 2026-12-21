@@ -5,7 +5,7 @@ export default function CapabilitiesView() {
     <section className="page container" aria-labelledby="capabilities-title">
       <header className="page-heading">
         <p className="eyebrow">ATUAÇÃO / 03</p>
-        <h1 id="capabilities-title">Atuação<span className="accent-period">.</span></h1>
+        <h1 id="capabilities-title">Atuação</h1>
         <p>IA acelera a escrita de código, mas produto bom ainda depende de critério. É assim que eu desenho, construo e coloco sistemas no ar.</p>
       </header>
       <div className="capability-groups">

@@ -5,7 +5,7 @@ export default function ExperienceView() {
     <section className="page container" aria-labelledby="experience-title">
       <header className="page-heading">
         <p className="eyebrow">PERCURSO / 04</p>
-        <h1 id="experience-title">Trajetória<span className="accent-period">.</span></h1>
+        <h1 id="experience-title">Trajetória</h1>
         <p>Aprendizado contínuo, responsabilidade crescente e trabalho próximo de pessoas e produtos reais.</p>
       </header>
       <div className="experience-list">

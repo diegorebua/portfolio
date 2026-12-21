@@ -127,7 +127,7 @@ export default function Navbar() {
             data-magnetic
             data-magnetic-strength="0.25"
           >
-            <span className="brand-wordmark" aria-hidden="true">DR<span className="accent-period">.</span></span>
+            <span className="brand-wordmark" aria-hidden="true">DR</span>
           </Link>
 
           <nav
@@ -141,7 +141,7 @@ export default function Navbar() {
               aria-label="Diego Rebuá, início"
               onMouseEnter={() => syncActiveLens(false)}
             >
-              <span className="brand-wordmark" aria-hidden="true">DR<span className="accent-period">.</span></span>
+              <span className="brand-wordmark" aria-hidden="true">DR</span>
             </Link>
             <span className="nav-dock-divider" aria-hidden="true" />
             <div

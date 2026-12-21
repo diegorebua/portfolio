@@ -100,7 +100,7 @@ export default function ContactView() {
     <section className="page contact-page container" aria-labelledby="contact-title">
       <header className="page-heading">
         <p className="eyebrow">CONTATO / 05</p>
-        <h1 id="contact-title">Vamos conversar<span className="accent-period">.</span></h1>
+        <h1 id="contact-title">Vamos conversar</h1>
         <p>Tem um projeto, uma oportunidade ou uma boa ideia? Me conte o que você tem em mente.</p>
       </header>
 
