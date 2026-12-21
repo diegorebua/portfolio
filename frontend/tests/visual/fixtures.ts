@@ -17,13 +17,6 @@ export const test = base.extend({
     await page.clock.setFixedTime(new Date('2026-11-11T12:00:00-03:00'));
     const pageErrors: string[] = [];
     page.on('pageerror', error => pageErrors.push(error.message));
-    const fonts = path.resolve('tests/visual/fonts');
-    await page.route('https://fonts.googleapis.com/**', route => route.fulfill({
-      contentType: 'text/css', path: path.join(fonts, 'google-fonts.css'),
-    }));
-    await page.route('https://fonts.gstatic.com/**', route => route.fulfill({
-      contentType: 'font/ttf', path: path.join(fonts, path.basename(new URL(route.request().url()).pathname)),
-    }));
     await use(page);
     expect(pageErrors, 'Browser runtime errors').toEqual([]);
   },

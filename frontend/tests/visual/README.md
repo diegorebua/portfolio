@@ -94,14 +94,13 @@ abrir o HTML. Não compare imagens de macOS/Windows diretamente com Linux.
 
 - Testes usam o build de produção em uma porta isolada (4173), sem reutilizar
   servidores de desenvolvimento. O servidor é encerrado pelo Playwright.
-- Fontes do site são servidas por fixtures locais licenciadas (OFL), sem
-  dependência do Google Fonts durante os testes. Não alteram a aplicação.
+- As fontes (OFL) são servidas pelo próprio site em `frontend/public/fonts`,
+  então os testes usam exatamente os arquivos de produção, sem rede externa.
 - O ano do footer é fixado em 2026; locale, timezone, tema e escala também são
   fixos. Atualizar esses parâmetros exige nova revisão, não atualização automática.
 - Screenshots usam movimento reduzido e aguardam fontes e imagens, incluindo
   imagens lazy. As animações são verificadas separadamente com movimento ativo.
-- Ao alterar o carregamento de fontes de produção, atualizar as fixtures de teste
-  para refletir a mudança e solicitar nova aprovação visual.
+- Ao alterar as fontes de produção, solicitar nova aprovação visual.
 - Ao adicionar uma página ou estado, adicionar a cobertura em `site.spec.ts` e
   atualizar a lista esperada no comando de aprovação e a contagem no relatório.
 - Ao atualizar Playwright, atualizar a versão exata no pacote/lockfile e a imagem
