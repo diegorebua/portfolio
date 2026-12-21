@@ -19,7 +19,6 @@
   --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.025) 48%, rgba(210, 218, 228, 0.085) 100%);
   --glass-bg-hover: linear-gradient(155deg, rgba(255, 255, 255, 0.165) 0%, rgba(210, 218, 228, 0.07) 52%, rgba(244, 247, 251, 0.15) 100%);
   --glass-chrome-bg: linear-gradient(180deg, rgba(30, 33, 40, 0.95) 0%, rgba(11, 13, 16, 0.93) 100%);
-  --overlay-scrim: rgba(9, 10, 12, 0.96);
   --glass-border: rgba(235, 241, 248, 0.16);
   --glass-border-strong: rgba(244, 247, 251, 0.42);
   --glass-highlight: rgba(255, 255, 255, 0.36);
@@ -28,7 +27,6 @@
   --glass-shadow: 0 14px 36px -16px rgba(0, 0, 0, 0.7), inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 rgba(210, 218, 228, 0.14);
   --glass-shadow-hover: 0 22px 48px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(226, 234, 245, 0.28);
   --glass-blur: blur(22px) saturate(175%);
-  --glass-blur-heavy: blur(34px) saturate(185%);
   --radius-glass-sm: 12px;
   --radius-glass-md: 18px;
   --radius-glass-lg: 24px;
@@ -325,10 +323,7 @@ img { display: block; max-width: 100%; }
   display: flex; flex-direction: column;
   height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain;
   padding: max(84px, calc(env(safe-area-inset-top) + 72px)) max(24px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
-  background:
-    radial-gradient(48rem 34rem at 82% 14%, rgba(210, 218, 228, 0.18), transparent 58%),
-    radial-gradient(40rem 30rem at 16% 84%, rgba(255, 255, 255, 0.06), transparent 60%),
-    var(--overlay-scrim);
+  background: var(--bg);
   color: var(--text);
   clip-path: circle(0 at calc(100% - var(--menu-right) - 22px) calc(var(--menu-top) + 22px));
   visibility: hidden; pointer-events: none;
@@ -962,7 +957,6 @@ img { display: block; max-width: 100%; }
 @media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
   :root {
     --glass-chrome-bg: linear-gradient(180deg, rgba(30, 33, 40, 0.74) 0%, rgba(11, 13, 16, 0.66) 100%);
-    --overlay-scrim: rgba(9, 10, 12, 0.8);
   }
   body { background-attachment: fixed; }
   .film-grain { display: block; }
@@ -970,7 +964,6 @@ img { display: block; max-width: 100%; }
   .glass-island { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
   .nav-dock { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
   .menu-button { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
-  .overlay-menu { backdrop-filter: var(--glass-blur-heavy); -webkit-backdrop-filter: var(--glass-blur-heavy); }
   .hero-intro { backdrop-filter: blur(16px) saturate(165%); -webkit-backdrop-filter: blur(16px) saturate(165%); }
   .work-visual-arrow { backdrop-filter: blur(16px) saturate(190%); -webkit-backdrop-filter: blur(16px) saturate(190%); }
   .work-tags span { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
