@@ -19,6 +19,8 @@ export default function LiquidCursor() {
 
     let isShown = false;
     let currentMode: CursorMode = 'default';
+    let lastPointer: { x: number; y: number } | null = null;
+    let scrollFrame = 0;
 
     const updateMode = (target: EventTarget | null) => {
       const element = target instanceof Element ? target : null;
@@ -44,19 +46,34 @@ export default function LiquidCursor() {
         moveX(event.clientX);
         moveY(event.clientY);
       }
+      lastPointer = { x: event.clientX, y: event.clientY };
       updateMode(event.target);
+    };
+
+    // Scrolling moves the page under a still pointer without any pointermove,
+    // so check what is under it again once per frame while the page scrolls.
+    const handleScroll = () => {
+      if (!isShown || !lastPointer || scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        if (lastPointer) updateMode(document.elementFromPoint(lastPointer.x, lastPointer.y));
+      });
     };
 
     const handleLeave = () => {
       isShown = false;
+      lastPointer = null;
       setVisible(false);
     };
 
     window.addEventListener('pointermove', handleMove, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
     document.addEventListener('mouseleave', handleLeave);
 
     return () => {
+      cancelAnimationFrame(scrollFrame);
       window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('scroll', handleScroll);
       document.removeEventListener('mouseleave', handleLeave);
     };
   }, []);
