@@ -1,12 +1,22 @@
 
+export interface ProjectPreview {
+  /** Still frame shown while the video is not playing. */
+  poster: string;
+  webm: string;
+  mp4: string;
+}
+
 export interface Project {
   id: string;
   title: string;
+  summary: string;
   description: string;
   tech: string[];
   link?: string;
   image: string;
   images?: string[];
+  /** Scroll recording played on hover in the home cards. */
+  preview?: ProjectPreview;
   category: 'frontend' | 'backend' | 'fullstack';
 }
 

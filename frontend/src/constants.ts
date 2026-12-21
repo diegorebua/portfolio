@@ -4,21 +4,33 @@ import { Project, Skill, Experience, CapabilityGroup } from './types';
 export const PROJECTS: Project[] = [
   {
     id: '1',
-    title: 'Site Institucional Dra. Milena Takenaka',
-    description: 'Site institucional para consultório odontológico. Interface rápida, totalmente responsiva e com foco direto no agendamento de consultas. Desenvolvido com Vue 3, TypeScript e containerizado com Docker.',
-    tech: ['Vue 3', 'TypeScript', 'Node.js', 'Tailwind CSS', 'Docker'],
-    image: '/assets/dramilenatakenaka/dramilenatakenaka.webp',
-    link: 'https://dramilenatakenaka.com',
-    category: 'fullstack'
-  },
-  {
-    id: '2',
-    title: 'Nozzle Lab',
+    title: 'Nozzle Lab\u00A0— gestão para impressão 3D',
+    summary: 'Pedidos, clientes, filamentos e impressoras em um só painel, com indicadores da operação.',
     description: 'Plataforma de gestão para negócios de impressão 3D. Reúne pedidos, clientes, estoque de filamentos, impressoras e despesas em um só lugar, com indicadores para acompanhar a operação.',
     tech: ['React', 'NestJS', 'TypeScript', 'PostgreSQL', 'Prisma', 'Docker'],
     image: '/assets/nozzle/nozzle-1.webp',
     images: ['/assets/nozzle/nozzle-1.webp', '/assets/nozzle/nozzle-2.webp', '/assets/nozzle/nozzle-3.webp', '/assets/nozzle/nozzle-4.webp'],
     link: 'https://nozzle-qmu.pages.dev',
+    preview: {
+      poster: '/assets/nozzle/preview-poster-4610d3b04d.webp',
+      webm: '/assets/nozzle/preview-b5831cc770.webm',
+      mp4: '/assets/nozzle/preview-01e5d3b53d.mp4'
+    },
+    category: 'fullstack'
+  },
+  {
+    id: '2',
+    title: 'Dra. Milena Takenaka\u00A0— site odontológico',
+    summary: 'Site institucional rápido e responsivo, com foco no agendamento de consultas.',
+    description: 'Site institucional para consultório odontológico. Interface rápida, totalmente responsiva e com foco direto no agendamento de consultas. Desenvolvido com Vue 3, TypeScript e containerizado com Docker.',
+    tech: ['Vue 3', 'TypeScript', 'Node.js', 'Tailwind CSS', 'Docker'],
+    image: '/assets/dramilenatakenaka/dramilenatakenaka.webp',
+    link: 'https://dramilenatakenaka.com',
+    preview: {
+      poster: '/assets/dramilenatakenaka/preview-poster-4f28b95527.webp',
+      webm: '/assets/dramilenatakenaka/preview-7a5de9e618.webm',
+      mp4: '/assets/dramilenatakenaka/preview-98374f2fd2.mp4'
+    },
     category: 'fullstack'
   }
 ];

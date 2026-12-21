@@ -30,6 +30,7 @@ test('portfolio references valid local assets and project links', () => {
 
   const assets = [
     ...PROJECTS.flatMap(({ image, images }) => [image, ...(images ?? [])]),
+    ...PROJECTS.flatMap(({ preview }) => (preview ? [preview.poster, preview.poster.replace(/\.webp$/, '-640.webp'), preview.webm, preview.mp4] : [])),
     ...SKILLS.map(({ icon }) => icon),
   ];
 

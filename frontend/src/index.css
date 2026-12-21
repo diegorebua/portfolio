@@ -479,6 +479,21 @@ img { display: block; max-width: 100%; }
 
 /* Project previews and gallery */
 .work-card { min-width: 0; }
+.work-card-compact {
+  display: flex; flex-direction: column;
+  padding: clamp(0.9rem, 2vw, 1.25rem) clamp(0.9rem, 2vw, 1.25rem) clamp(1.25rem, 2.6vw, 1.6rem);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-glass-lg);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  transition: border-color 280ms ease, box-shadow 280ms ease;
+}
+.work-card-compact:hover { border-color: var(--glass-border-strong); box-shadow: var(--glass-shadow-hover); }
+.work-card-compact .work-visual { border-radius: var(--radius-glass-sm); }
+.work-card-compact .work-card-heading { margin-top: 1.15rem; }
+.work-card-compact .work-card-heading h3 { text-wrap: balance; }
+.work-summary { max-width: 34rem; margin: 0.6rem 0 0; color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
+.work-card-compact .work-tags { margin-top: auto; padding-top: 1.2rem; }
 .work-card-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; line-height: 1.6; margin-bottom: 0.9rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.63rem; letter-spacing: 0.08em; }
 .work-visual {
   position: relative; display: block; overflow: hidden;
@@ -511,6 +526,19 @@ img { display: block; max-width: 100%; }
   transition: scale 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .work-visual:hover img { scale: 1.16; }
+/* Scroll recording over the poster; it fades in once frames are playing. */
+.work-preview {
+  position: absolute; inset: 0; z-index: 1;
+  width: 100%; height: 100%; object-fit: cover; object-position: top center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease, scale 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.work-preview.is-playing { opacity: 1; }
+/* The recordings already match the card ratio: show them whole and zoom
+   only slightly on hover, from the top so the site's header stays in frame. */
+.work-card-compact .work-visual img, .work-preview { scale: 1; transform-origin: top center; }
+.work-card-compact .work-visual:hover img, .work-visual:hover .work-preview { scale: 1.03; }
 @keyframes gallery-image-fade {
   from { opacity: 0; }
   to { opacity: 1; }
