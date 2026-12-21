@@ -15,8 +15,9 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (reducedMotion.matches) return;
-    // Mobile-first: reveals use only compositor-friendly opacity/transform. Clip-path
-    // masks and scroll-scrubbed parallax repaint on every frame, so they stay on desktop.
+    // Mobile-first: phones and tablets only get the entrance of what is already on screen.
+    // Fading content in after it scrolls into view leaves blanks under the finger, and
+    // clip-path masks and scrubbed parallax repaint on every frame, so they stay on desktop.
     const rich = richEffectsQuery().matches;
     const hiddenMask = rich ? { clipPath: 'inset(0 0 100% 0)' } : {};
     const shownMask = rich ? { clipPath: 'inset(0 0 0% 0)' } : {};
@@ -128,6 +129,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
       );
       for (const heading of maskedHeadings) {
         const isAboveFold = Boolean(heading.closest('.page-heading'));
+        if (!rich && !isAboveFold) continue;
         gsap.fromTo(
           heading,
           { opacity: 0, y: 34, ...hiddenMask },
@@ -202,6 +204,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
 
       for (const block of revealBlocks) {
         const isPageIntro = Boolean(block.closest('.page-heading'));
+        if (!rich && !isPageIntro) continue;
         gsap.fromTo(
           block,
           { opacity: 0, y: 26 },
