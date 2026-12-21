@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { richEffectsQuery } from '../lib/effects';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
@@ -11,14 +12,19 @@ export default function useSmoothScroll(pathname: string) {
   useEffect(() => {
     const root = document.documentElement;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Scope the variable to the bar: setting it on <html> restyled the whole page on every scroll.
+    const bar = document.querySelector<HTMLElement>('.scroll-progress');
+    const setProgress = (progress: number) => {
+      bar?.style.setProperty('--scroll-progress', Math.min(Math.max(progress, 0), 1).toFixed(4));
+    };
 
     const updateProgress = () => {
       const max = Math.max(root.scrollHeight - window.innerHeight, 1);
-      const progress = Math.min(Math.max(window.scrollY / max, 0), 1);
-      root.style.setProperty('--scroll-progress', progress.toFixed(4));
+      setProgress(window.scrollY / max);
     };
 
-    if (reducedMotion.matches) {
+    // Mobile-first: native scrolling by default; Lenis smoothing only for rich-effects devices.
+    if (reducedMotion.matches || !richEffectsQuery().matches) {
       updateProgress();
       window.addEventListener('scroll', updateProgress, { passive: true });
       return () => {
@@ -34,7 +40,7 @@ export default function useSmoothScroll(pathname: string) {
     });
 
     const handleLenisScroll = ({ progress }: { progress: number }) => {
-      root.style.setProperty('--scroll-progress', Math.min(Math.max(progress, 0), 1).toFixed(4));
+      setProgress(progress);
       ScrollTrigger.update();
     };
 
@@ -74,7 +80,7 @@ export default function useSmoothScroll(pathname: string) {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
-    document.documentElement.style.setProperty('--scroll-progress', '0');
+    document.querySelector<HTMLElement>('.scroll-progress')?.style.setProperty('--scroll-progress', '0');
     const id = window.requestAnimationFrame(() => {
       ScrollTrigger.refresh();
     });

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import type { RefObject } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { richEffectsQuery } from '../lib/effects';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
@@ -14,6 +15,11 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (reducedMotion.matches) return;
+    // Mobile-first: reveals use only compositor-friendly opacity/transform. Clip-path
+    // masks and scroll-scrubbed parallax repaint on every frame, so they stay on desktop.
+    const rich = richEffectsQuery().matches;
+    const hiddenMask = rich ? { clipPath: 'inset(0 0 100% 0)' } : {};
+    const shownMask = rich ? { clipPath: 'inset(0 0 0% 0)' } : {};
 
     const ctx = gsap.context(() => {
       const main = container.querySelector<HTMLElement>('main');
@@ -56,11 +62,11 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
         if (titleSpans.length) {
           heroTl.fromTo(
             titleSpans,
-            { opacity: 0, yPercent: 48, clipPath: 'inset(0 0 100% 0)' },
+            { opacity: 0, yPercent: 48, ...hiddenMask },
             {
               opacity: 1,
               yPercent: 0,
-              clipPath: 'inset(0 0 0% 0)',
+              ...shownMask,
               duration: 1.05,
               stagger: 0.12,
               clearProps: 'transform,opacity,clipPath',
@@ -86,7 +92,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
         }
 
         // Scroll-linked parallax on the Hero portrait and typography
-        if (portrait) {
+        if (rich && portrait) {
           gsap.to(portrait, {
             yPercent: -6,
             ease: 'none',
@@ -99,7 +105,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
           });
         }
         const heroCopy = hero.querySelector<HTMLElement>('.hero-copy');
-        if (heroCopy) {
+        if (rich && heroCopy) {
           gsap.to(heroCopy, {
             y: -36,
             opacity: 0.45,
@@ -124,11 +130,11 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
         const isAboveFold = Boolean(heading.closest('.page-heading'));
         gsap.fromTo(
           heading,
-          { opacity: 0, y: 34, clipPath: 'inset(0 0 100% 0)' },
+          { opacity: 0, y: 34, ...hiddenMask },
           {
             opacity: 1,
             y: 0,
-            clipPath: 'inset(0 0 0% 0)',
+            ...shownMask,
             duration: 0.95,
             ease: 'power4.out',
             clearProps: 'transform,opacity,clipPath',
@@ -147,9 +153,9 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
       }
 
       // 4. Internal image parallax inside project frames and portrait
-      const parallaxImages = Array.from(
-        container.querySelectorAll<HTMLElement>('.work-visual img, .about-portrait-frame img'),
-      );
+      const parallaxImages = rich
+        ? Array.from(container.querySelectorAll<HTMLElement>('.work-visual img, .about-portrait-frame img'))
+        : [];
       for (const image of parallaxImages) {
         const frame = image.closest<HTMLElement>('.work-visual, .about-portrait-frame');
         if (!frame) continue;
