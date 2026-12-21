@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { test, expect, routes, ready, assertLayout, visual } from './fixtures';
 
 for (const route of routes) {
@@ -9,9 +10,27 @@ for (const route of routes) {
   });
 }
 
+// From 64rem the header dock replaces the overlay menu and its trigger.
+const hasDock = (page: Page) => page.viewportSize()!.width >= 1024;
+
 test('navigation: overlay and keyboard', async ({ page }, info) => {
   await page.goto('/');
   await ready(page);
+  if (hasDock(page)) {
+    const dock = page.getByRole('navigation', { name: 'Links de seções' });
+    await expect(dock).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Abrir menu', exact: true })).toBeHidden();
+    for (const link of await dock.getByRole('link').all()) await expect(link).toBeInViewport({ ratio: 1 });
+    await expect(dock.getByRole('link', { name: 'Início', exact: true })).toHaveAttribute('aria-current', 'page');
+    const contact = dock.getByRole('link', { name: 'Contato', exact: true });
+    await contact.focus();
+    await expect(contact).toBeFocused();
+    await visual(page, info, 'menu.png', false);
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/contato$/);
+    await expect(contact).toHaveAttribute('aria-current', 'page');
+    return;
+  }
   await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
@@ -29,10 +48,20 @@ test('navigation: overlay and keyboard', async ({ page }, info) => {
   await expect(page.locator('body')).not.toHaveCSS('position', 'fixed');
 });
 
-test('projects: gallery selection', async ({ page }, info) => {
+test('projects: card swap by drag', async ({ page, context }, info) => {
   await page.goto('/projetos');
   await ready(page);
-  await page.getByRole('button', { name: 'Mostrar imagem 2 de 4', exact: true }).click();
+  // Drag the front card to the left: Nozzle Lab, the second card, comes forward
+  // and the drag does not open the project link.
+  const front = page.locator('.card-swap-card.is-front');
+  const box = (await front.boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width * 0.7, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.2, y, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.getByRole('heading', { level: 2, name: 'Nozzle Lab' })).toBeVisible();
+  expect(context.pages()).toHaveLength(1);
   await ready(page);
   await assertLayout(page);
   await visual(page, info, 'projetos-gallery.png');
@@ -47,8 +76,18 @@ test('motion: reveal and navigation remain functional', async ({ page }) => {
     // Let IntersectionObserver receive each scroll position.
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   }
-  await expect(page.locator('.reveal-pending')).toHaveCount(0);
+  // Every scroll-revealed block must finish visible.
+  await expect.poll(() => page.evaluate(() => Array.from(
+    document.querySelectorAll('.work-card, .statement-text, .statement-section .text-link, .home-projects-action, .footer-title, .footer-bottom'),
+    element => getComputedStyle(element).opacity,
+  ).filter(opacity => opacity !== '1').length)).toBe(0);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  if (hasDock(page)) {
+    await page.getByRole('navigation', { name: 'Links de seções' }).getByRole('link', { name: 'Contato', exact: true }).click();
+    await expect(page).toHaveURL(/\/contato$/);
+    await expect(page.locator('#contact-title')).toHaveCSS('opacity', '1');
+    return;
+  }
   await page.getByRole('button', { name: 'Abrir menu', exact: true }).click();
   await expect(page.getByRole('dialog').getByRole('link', { name: 'Contato', exact: true })).toHaveCSS('opacity', '1');
   await page.keyboard.press('Escape');

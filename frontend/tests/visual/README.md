@@ -11,12 +11,20 @@ volume isolado, sem substituir o `node_modules` do host. Nenhuma porta é expost
 
 - Início, Sobre, Stack, Projetos, Trajetória e Contato.
 - Mobile 390×844, tablet 768×1024, desktop 1440×900 e 1920×1080.
-- Página completa, menu aberto e segunda imagem da galeria: 32 capturas.
+- Página completa, menu aberto e segundo projeto da pilha de Projetos: 32 capturas.
 - Overflow horizontal da página e dos elementos, alinhamento dos containers,
   texto cortado, sobreposição na stack e altura/conteúdo da Hero.
-- Menu em tela cheia, scroll bloqueado, Tab, Escape e restauração do foco.
-- Quatro testes adicionais exercitam scroll reveal e menu com movimento ativo.
+- Abaixo de 64rem: menu em tela cheia, scroll bloqueado, Tab, Escape e
+  restauração do foco. A partir de 64rem, a barra de navegação (dock) substitui
+  o menu: links visíveis, página atual, foco por teclado e navegação; nesses
+  projetos, `menu.png` registra a barra com foco em "Contato".
+- Projetos em pilha (card swap): o card da frente é arrastado para a esquerda,
+  o segundo projeto vem para a frente e o arraste não abre o link. A captura
+  mantém o nome `projetos-gallery.png` usado pelo fluxo de aprovação.
+- Quatro testes adicionais exercitam scroll reveal e navegação com movimento
+  ativo e exigem que todo bloco revelado termine com opacidade 1.
 - `hero.spec.ts` verifica nome e descrição na primeira viewport e altura fullscreen
+  (a Hero passa sob o header flutuante e, abaixo dele, ocupa o resto da tela)
   nas quatro resoluções; testa ainda 320×568, 375×667, 568×320 e 844×390 no
   projeto mobile. As repetições compactas nos outros projetos são ignoradas.
   Essas capturas auxiliares não são baselines e não ampliam o conjunto de 32 PNGs.
@@ -96,8 +104,9 @@ abrir o HTML. Não compare imagens de macOS/Windows diretamente com Linux.
   servidores de desenvolvimento. O servidor é encerrado pelo Playwright.
 - As fontes (OFL) são servidas pelo próprio site em `frontend/public/fonts`,
   então os testes usam exatamente os arquivos de produção, sem rede externa.
-- O ano do footer é fixado em 2026; locale, timezone, tema e escala também são
-  fixos. Atualizar esses parâmetros exige nova revisão, não atualização automática.
+- O relógio começa em 2026-11-11 (ano do footer) e continua correndo:
+  `setFixedTime` congelaria `Date.now()` e, com ele, as animações do GSAP.
+  Locale, timezone, tema e escala também são fixos. Atualizar esses parâmetros exige nova revisão, não atualização automática.
 - Screenshots usam movimento reduzido e aguardam fontes e imagens, incluindo
   imagens lazy. As animações são verificadas separadamente com movimento ativo.
 - Ao alterar as fontes de produção, solicitar nova aprovação visual.

@@ -13,8 +13,9 @@ export const routes = [
 
 export const test = base.extend({
   page: async ({ page }, use) => {
-    // Fix the footer date while leaving timers and animations running.
-    await page.clock.setFixedTime(new Date('2026-11-11T12:00:00-03:00'));
+    // Start the clock on a fixed date for the footer year, but let it run:
+    // setFixedTime froze Date.now(), which stalls GSAP animations forever.
+    await page.clock.setSystemTime(new Date('2026-11-11T12:00:00-03:00'));
     const pageErrors: string[] = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await use(page);

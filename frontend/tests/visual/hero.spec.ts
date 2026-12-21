@@ -6,11 +6,15 @@ test('hero: first viewport contains the name and description', async ({ page }) 
   await assertLayout(page);
   await expect(page.locator('.hero-title')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.hero-detail')).toBeInViewport({ ratio: 1 });
-  const dimensions = await page.evaluate(() => ({
-    height: document.querySelector('.home-hero')!.getBoundingClientRect().height,
-    available: innerHeight - document.querySelector('.site-header')!.getBoundingClientRect().height,
-  }));
-  expect(Math.abs(dimensions.height - dimensions.available)).toBeLessThanOrEqual(1);
+  const dimensions = await page.evaluate(() => {
+    const hero = document.querySelector('.home-hero')!.getBoundingClientRect();
+    const header = document.querySelector('.site-header')!.getBoundingClientRect().height;
+    // The Hero runs full-bleed under the floating header; below the header it
+    // fills exactly the rest of the first viewport.
+    return { top: hero.top, content: hero.height - header, available: innerHeight - header };
+  });
+  expect(Math.abs(dimensions.top)).toBeLessThanOrEqual(1);
+  expect(Math.abs(dimensions.content - dimensions.available)).toBeLessThanOrEqual(1);
 });
 
 for (const viewport of [
