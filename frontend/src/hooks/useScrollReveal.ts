@@ -39,7 +39,6 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
       if (hero) {
         const heroTl = gsap.timeline({ defaults: { ease: 'power4.out' } });
         const portrait = hero.querySelector<HTMLElement>('.hero-portrait');
-        const intro = hero.querySelector<HTMLElement>('.hero-intro');
         const titleSpans = hero.querySelectorAll<HTMLElement>('.hero-title > span');
         const detail = hero.querySelector<HTMLElement>('.hero-detail');
         const footline = hero.querySelector<HTMLElement>('.hero-footline');
@@ -50,14 +49,6 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
             { opacity: 0, scale: 1.07 },
             { opacity: 1, scale: 1, duration: 1.35, ease: 'power3.out', clearProps: 'opacity' },
             0,
-          );
-        }
-        if (intro) {
-          heroTl.fromTo(
-            intro,
-            { opacity: 0, y: 18 },
-            { opacity: 1, y: 0, duration: 0.8, clearProps: 'transform,opacity' },
-            0.08,
           );
         }
         if (titleSpans.length) {

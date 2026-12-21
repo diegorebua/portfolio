@@ -10,7 +10,6 @@ export default function HomeView() {
         <div className="hero-portrait" aria-hidden="true"><img src="/assets/profile.webp" alt="" width="960" height="1280" fetchPriority="high" /></div>
         <div className="container hero-inner">
           <div className="hero-copy">
-            <p className="eyebrow hero-intro" data-glass-surface>DESENVOLVEDOR FULL STACK <span aria-hidden="true"><ArrowIcon direction="right" /></span></p>
             <div className="hero-heading">
               <h1 id="home-title" className="hero-title"><span>Diego</span><span>Rebuá</span></h1>
             </div>

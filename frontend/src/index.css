@@ -404,18 +404,6 @@ img { display: block; max-width: 100%; }
   padding-block: clamp(1rem, 3.5svh, 2.25rem);
 }
 .hero-copy { width: 100%; min-width: 0; align-self: end; }
-.hero-intro {
-  display: inline-flex; align-items: center; max-width: 100%;
-  margin: 0 0 clamp(0.85rem, 2.6svh, 1.9rem);
-  padding: 0.34rem 0.9rem;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 10px 24px -12px rgba(0, 0, 0, 0.5);
-  color: #D8DCE2;
-  overflow: hidden;
-}
-.hero-intro span { display: inline-flex; align-items: center; margin-left: 0.6rem; color: var(--accent); font-size: 0.95rem; }
 .hero-heading { display: flex; align-items: end; }
 .hero-title { margin: 0; font-size: clamp(3.25rem, min(21vw, 13svh), 7rem); font-weight: 600; letter-spacing: -0.09em; line-height: 0.84; }
 .hero-title span { display: block; }
@@ -964,7 +952,6 @@ img { display: block; max-width: 100%; }
   .glass-island { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
   .nav-dock { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
   .menu-button { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
-  .hero-intro { backdrop-filter: blur(16px) saturate(165%); -webkit-backdrop-filter: blur(16px) saturate(165%); }
   .work-visual-arrow { backdrop-filter: blur(16px) saturate(190%); -webkit-backdrop-filter: blur(16px) saturate(190%); }
   .work-tags span { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
   .work-gallery { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
