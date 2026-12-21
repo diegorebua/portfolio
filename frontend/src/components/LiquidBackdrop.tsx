@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { richEffectsQuery } from '../lib/effects';
 
 const VERTEX_SHADER = `
 attribute vec2 a_position;
@@ -191,6 +192,8 @@ export default function LiquidBackdrop() {
     gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Mobile-first: phones and tablets get one static frame; the live field is a desktop enhancement.
+    const richEffects = richEffectsQuery();
     const pointer = { x: 0.72, y: 0.76, targetX: 0.72, targetY: 0.76 };
     let scrollRatio = 0;
     let frameId = 0;
@@ -202,6 +205,9 @@ export default function LiquidBackdrop() {
       const dpr = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
       const width = Math.max(1, Math.floor(window.innerWidth * dpr));
       const height = Math.max(1, Math.floor(window.innerHeight * dpr));
+      // Mobile URL bars resize the viewport mid-scroll; the soft static frame can stretch instead of re-rendering.
+      const urlBarResize = canvas.width === width && Math.abs(canvas.height - height) < height * 0.2;
+      if (!richEffects.matches && urlBarResize) return;
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
@@ -222,7 +228,7 @@ export default function LiquidBackdrop() {
       scrollRatio = window.scrollY / maxScroll;
     };
 
-    const canAnimate = () => !staticOnly && !reducedMotion.matches && !document.hidden;
+    const canAnimate = () => !staticOnly && richEffects.matches && !reducedMotion.matches && !document.hidden;
 
     const render = (now: number) => {
       const elapsed = (now - startTime) * 0.001;
@@ -271,7 +277,7 @@ export default function LiquidBackdrop() {
     };
 
     const handleMotionChange = () => {
-      if (reducedMotion.matches) {
+      if (!canAnimate()) {
         if (frameId) {
           window.cancelAnimationFrame(frameId);
           frameId = 0;
@@ -298,6 +304,7 @@ export default function LiquidBackdrop() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     document.addEventListener('visibilitychange', handleVisibility);
     reducedMotion.addEventListener('change', handleMotionChange);
+    richEffects.addEventListener('change', handleMotionChange);
 
     return () => {
       if (frameId) window.cancelAnimationFrame(frameId);
@@ -308,6 +315,7 @@ export default function LiquidBackdrop() {
       window.removeEventListener('scroll', handleScroll);
       document.removeEventListener('visibilitychange', handleVisibility);
       reducedMotion.removeEventListener('change', handleMotionChange);
+      richEffects.removeEventListener('change', handleMotionChange);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vertexShader);
