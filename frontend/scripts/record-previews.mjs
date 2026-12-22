@@ -21,7 +21,8 @@ const VIEWPORT = { width: 1440, height: 855 };
 const OUTPUT = { width: 1280, height: 760 };
 const POSTER_SMALL_WIDTH = 640;
 const FPS = 30;
-const SETTLE_MS = 2500;
+// Long enough for a site's opening animation to finish before the first frame.
+const SETTLE_MS = 6000;
 // A human-like tour: a short beat on the hero, then one trackpad-style flick
 // per section with a pause to let its animations play, and a smooth return to
 // the top so the loop restarts seamlessly.
