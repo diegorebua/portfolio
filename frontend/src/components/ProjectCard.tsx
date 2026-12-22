@@ -18,7 +18,7 @@ export default function ProjectCard({ project, index, compact = false }: Props) 
   const [activeImage, setActiveImage] = useState(0);
   // The scroll recording only plays in the compact home cards.
   const preview = compact ? project.preview : undefined;
-  const { videoRef, source, isPlaying, start, stop, onPlaying } = useHoverPreview(preview);
+  const { videoRef, source, isPlaying, start, stop, onPointerDown, onPlaying } = useHoverPreview(preview);
   const cover = preview?.poster ?? images[activeImage];
 
   return (
@@ -26,6 +26,7 @@ export default function ProjectCard({ project, index, compact = false }: Props) 
       className={`work-card${compact ? ' work-card-compact' : ''}`}
       onMouseEnter={preview ? start : undefined}
       onMouseLeave={preview ? stop : undefined}
+      onPointerDown={preview ? onPointerDown : undefined}
     >
       {!compact && <div className="work-card-meta"><span>{String(index + 1).padStart(2, '0')} / PROJETO</span><span>FULL STACK</span></div>}
       <a
