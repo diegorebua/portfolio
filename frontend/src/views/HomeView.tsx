@@ -32,16 +32,6 @@ export default function HomeView() {
           <div className="home-projects-action"><Link className="text-link" to="/projetos" data-glass-surface data-magnetic>Ver todos os projetos <span aria-hidden="true"><ArrowIcon /></span></Link></div>
         </div>
       </section>
-
-      <section className="statement-section">
-        <div className="container statement-grid layout-grid layout-grid--pair">
-          <p className="eyebrow">02 / MINHA ABORDAGEM</p>
-          <div>
-            <p className="statement-text">Boa tecnologia é aquela que resolve o problema e deixa a experiência <em className="editorial-serif">mais leve.</em></p>
-            <Link className="text-link" to="/trajetoria" data-glass-surface data-magnetic>Conheça minha trajetória <ArrowIcon /></Link>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

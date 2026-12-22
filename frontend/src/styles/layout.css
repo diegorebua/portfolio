@@ -41,7 +41,6 @@
 .page-heading { max-width: var(--heading-width); padding-bottom: var(--heading-gap); }
 
 .layout-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--grid-gap, var(--layout-gap)); }
-.layout-grid--pair { --grid-gap: var(--space-lg); }
 .layout-grid--about { --grid-gap: clamp(2rem, 5vw, 5rem); }
 .layout-grid--skills { --grid-gap: clamp(1rem, 3vw, 2rem); row-gap: 0; }
 .layout-grid--cards { --grid-gap: clamp(2.5rem, 5vw, 3.5rem); }
@@ -55,7 +54,6 @@
 @media (min-width: 64rem) {
   .layout-grid--cards { grid-template-columns: repeat(2, minmax(0, 1fr)); --grid-gap: var(--space-lg); }
   .layout-grid--showcase { grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr); }
-  .layout-grid--pair { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
   .layout-grid--about { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); }
   .layout-grid--skill-group { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); }
   .layout-grid--experience { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr); }

@@ -115,7 +115,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
       // 3. Masked editorial heading reveals
       const maskedHeadings = Array.from(
         container.querySelectorAll<HTMLElement>(
-          '.page-heading h1, .section-heading h2, .statement-text, .about-content h2, .footer-title',
+          '.page-heading h1, .section-heading h2, .about-content h2, .footer-title',
         ),
       );
       for (const heading of maskedHeadings) {
@@ -186,8 +186,6 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
             '.experience-item',
             '.contact-panel',
             '.contact-social-card',
-            '.statement-section .eyebrow',
-            '.statement-section .text-link',
             '.home-projects-action',
             '.footer-bottom',
           ].join(', '),

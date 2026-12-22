@@ -78,7 +78,7 @@ test('motion: reveal and navigation remain functional', async ({ page }) => {
   }
   // Every scroll-revealed block must finish visible.
   await expect.poll(() => page.evaluate(() => Array.from(
-    document.querySelectorAll('.work-card, .statement-text, .statement-section .text-link, .home-projects-action, .footer-title, .footer-bottom'),
+    document.querySelectorAll('.work-card, .home-projects-action, .footer-title, .footer-bottom'),
     element => getComputedStyle(element).opacity,
   ).filter(opacity => opacity !== '1').length)).toBe(0);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));

@@ -668,16 +668,6 @@ img { display: block; max-width: 100%; }
 
 .project-details h2 { margin: 0; font-size: var(--type-card); font-weight: 600; letter-spacing: -0.055em; line-height: 1.15; }
 
-/* Home statement — translucent over the live WebGL liquid field */
-.statement-section {
-  padding-block: var(--section-space);
-  border-top: 1px solid var(--glass-border);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: linear-gradient(180deg, rgba(16, 18, 22, 0.68) 0%, rgba(10, 11, 14, 0.58) 100%);
-  color: var(--text);
-}
-.statement-text { max-width: 930px; margin: 0 0 2.2rem; font-size: clamp(2rem, 4.4vw, 4.4rem); font-weight: 500; letter-spacing: -0.07em; line-height: 1.15; }
-
 /* About */
 .about-grid { align-items: start; }
 .about-portrait { position: relative; margin: 0; width: 100%; max-width: 28.75rem; }
@@ -1053,7 +1043,6 @@ img { display: block; max-width: 100%; }
   .work-visual-arrow { backdrop-filter: blur(16px) saturate(190%); -webkit-backdrop-filter: blur(16px) saturate(190%); }
   .work-tags span { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
   .work-gallery { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
-  .statement-section { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .about-portrait figcaption { backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%); }
   .about-principles { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
   .capability-panel { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }

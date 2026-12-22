@@ -8,7 +8,7 @@ alongside these utilities; no additional DOM wrappers are required.
 - `.page` / `.section`: shared vertical spacing; normal content height.
 - `.page-heading`: shared heading width and spacing before page content.
 - `.layout-grid`: one column by default, configurable with `--grid-gap`.
-- Grid modifiers: `--cards`, `--pair`, `--about`, `--skills`, `--skill-group`,
+- Grid modifiers: `--cards`, `--about`, `--skills`, `--skill-group`,
   `--experience`. They retain the existing editorial proportions.
 - `.layout-stack`: vertical groups, configurable with `--stack-gap`.
 - `.layout-cluster`: wrapping flex rows, configurable with `--cluster-gap`.
