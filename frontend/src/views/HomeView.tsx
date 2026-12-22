@@ -17,7 +17,7 @@ export default function HomeView() {
           </div>
           <div className="hero-footline">
             <span className="hero-status"><span className="status-dot" aria-hidden="true" />SÃO PAULO, BR · DISPONÍVEL</span>
-            <span>ROLE PARA EXPLORAR ↓</span>
+            <span><span className="hero-scroll-label">ROLE PARA EXPLORAR </span><span aria-hidden="true">↓</span></span>
           </div>
         </div>
       </section>
