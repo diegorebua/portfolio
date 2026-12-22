@@ -14,7 +14,7 @@ const CATEGORY_LABELS: Record<Project['category'], string> = {
 type Props = {
   project: Project;
   index: number;
-  /** Projects page: adds the index line, the full description and every technology. */
+  /** Projects page: adds the index line and every technology. */
   detailed?: boolean;
 };
 
@@ -72,7 +72,7 @@ export default function ProjectCard({ project, index, detailed = false }: Props)
       <div className="work-card-heading">
         <Heading>{project.title}</Heading>
       </div>
-      <p className="work-summary">{detailed ? project.description : project.summary}</p>
+      <p className="work-summary">{project.summary}</p>
       <div className="work-tags">{(detailed ? project.tech : project.tech.slice(0, 3)).map(tech => <span key={tech}>{tech}</span>)}</div>
     </article>
   );

@@ -7,7 +7,7 @@ export default function ProjectsView() {
       <header className="page-heading">
         <p className="eyebrow">PROJETOS / 01</p>
         <h1 id="projects-title">Projetos</h1>
-        <p>Uma seleção de produtos que construí, do conceito à entrega. Interfaces claras, sistemas confiáveis e atenção ao que importa.</p>
+        <p>Uma seleção de produtos que construí, do conceito à entrega.</p>
       </header>
 
       <div className="layout-grid layout-grid--cards">

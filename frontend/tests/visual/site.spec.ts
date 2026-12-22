@@ -57,7 +57,7 @@ test('projects: cards show the full details', async ({ page }, info) => {
   for (const [index, project] of PROJECTS.entries()) {
     const card = cards.nth(index);
     await expect(card.getByRole('heading', { level: 2 })).toHaveText(project.title);
-    await expect(card.getByText(project.description)).toBeVisible();
+    await expect(card.getByText(project.summary)).toBeVisible();
     for (const tech of project.tech) await expect(card.getByText(tech, { exact: true })).toBeVisible();
     await expect(card.getByRole('link')).toHaveAttribute('href', project.link!);
   }
