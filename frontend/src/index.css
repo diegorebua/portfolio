@@ -579,7 +579,7 @@ img { display: block; max-width: 100%; }
 
 /* About */
 .about-grid { align-items: start; }
-.about-portrait { position: relative; margin: 0; width: 100%; max-width: 28.75rem; }
+.about-portrait { margin: 0; width: 100%; max-width: 28.75rem; }
 .about-portrait-frame {
   position: relative; overflow: hidden;
   aspect-ratio: var(--ratio-portrait);
@@ -600,21 +600,10 @@ img { display: block; max-width: 100%; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
   pointer-events: none;
 }
-.about-portrait figcaption {
-  position: absolute; left: 1rem; bottom: 1rem; z-index: 2;
-  max-width: calc(100% - 2rem);
-  margin: 0; padding: 0.45rem 0.9rem;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: var(--radius-pill);
-  background: linear-gradient(155deg, rgba(16, 18, 22, 0.66), rgba(16, 18, 22, 0.44));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 24px rgba(0, 0, 0, 0.35);
-  color: #F5F5F3; font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
-}
-.about-content .eyebrow { margin-bottom: 1.3rem; }
 .about-content h2 { max-width: var(--reading-width); margin: 0 0 2rem; font-size: var(--type-subheading); font-weight: 600; letter-spacing: -0.075em; line-height: 1.08; }
-.about-content > p:not(.eyebrow) { max-width: var(--reading-width); margin: 0 0 1.3rem; color: var(--muted); font-size: 1rem; line-height: 1.8; }
+.about-content > p { max-width: var(--reading-width); margin: 0 0 1.3rem; color: var(--muted); font-size: 1rem; line-height: 1.8; }
 .about-principles {
-  margin: 2.5rem 0;
+  margin: 2.5rem 0 0;
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-glass-md);
   background: var(--glass-bg);
@@ -931,6 +920,7 @@ img { display: block; max-width: 100%; }
   .hero-portrait::after {
     background: linear-gradient(0deg, rgba(10, 10, 12, 0.75) 0%, rgba(10, 10, 12, 0.22) 24%, transparent 56%);
   }
+  .about-grid { align-items: center; }
   .about-portrait { max-width: none; }
   .footer-main { flex-direction: row; align-items: end; }
   .footer-email { flex: none; }
@@ -951,7 +941,6 @@ img { display: block; max-width: 100%; }
   .menu-button { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
   .work-visual-arrow { backdrop-filter: blur(16px) saturate(190%); -webkit-backdrop-filter: blur(16px) saturate(190%); }
   .work-tags span { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-  .about-portrait figcaption { backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%); }
   .about-principles { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
   .capability-panel { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
   .skill-row { backdrop-filter: blur(18px) saturate(165%); -webkit-backdrop-filter: blur(18px) saturate(165%); }

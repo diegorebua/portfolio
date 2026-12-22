@@ -135,6 +135,6 @@ export const EXPERIENCES: Experience[] = [
   },
 ];
 
-export const BIO = "Desenvolvedor Full Stack. Comecei no suporte técnico, onde aprendi na prática como usuários reais lidam com sistemas e onde os problemas acontecem, e migrei para a engenharia de software. Hoje construo aplicações completas: desenho bancos de dados em PostgreSQL, crio APIs em Node.js e Java, e desenvolvo interfaces rápidas e responsivas com React e Vue. Código limpo, testado e direto ao ponto.";
+export const BIO = "Sou desenvolvedor full stack. Comecei no suporte técnico, onde aprendi como as pessoas usam os sistemas e onde os problemas aparecem. Hoje construo aplicações completas, do banco de dados à interface, fáceis de usar e de manter.";
 
 export const EMAIL = "diegorebua@gmail.com";
