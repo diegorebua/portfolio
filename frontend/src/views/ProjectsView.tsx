@@ -58,7 +58,7 @@ export default function ProjectsView() {
   return (
     <section className="page container" aria-labelledby="projects-title">
       <header className="page-heading">
-        <p className="eyebrow">PORTFÓLIO / 01</p>
+        <p className="eyebrow">PROJETOS / 01</p>
         <h1 id="projects-title">Projetos</h1>
         <p>Uma seleção de produtos que construí, do conceito à entrega. Interfaces claras, sistemas confiáveis e atenção ao que importa.</p>
       </header>

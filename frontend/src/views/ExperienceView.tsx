@@ -4,7 +4,7 @@ export default function ExperienceView() {
   return (
     <section className="page container" aria-labelledby="experience-title">
       <header className="page-heading">
-        <p className="eyebrow">PERCURSO / 04</p>
+        <p className="eyebrow">TRAJETÓRIA / 04</p>
         <h1 id="experience-title">Trajetória</h1>
         <p>Aprendizado contínuo, responsabilidade crescente e trabalho próximo de pessoas e produtos reais.</p>
       </header>

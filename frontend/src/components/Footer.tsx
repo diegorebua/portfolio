@@ -11,13 +11,13 @@ type FooterPrompt = {
 
 const footerByRoute: Record<string, FooterPrompt> = {
   '/': {
-    eyebrow: 'PRÓXIMO · 01 / PORTFÓLIO',
+    eyebrow: 'PRÓXIMO · 01 / PROJETOS',
     lineOne: 'Explore os projetos',
     emphasis: 'em detalhe',
     to: '/projetos',
   },
   '/projetos': {
-    eyebrow: 'PRÓXIMO · 02 / PERFIL',
+    eyebrow: 'PRÓXIMO · 02 / SOBRE',
     lineOne: 'Conheça quem está',
     emphasis: 'por trás disso',
     to: '/sobre',
@@ -30,7 +30,7 @@ const footerByRoute: Record<string, FooterPrompt> = {
     to: '/atuacao',
   },
   '/atuacao': {
-    eyebrow: 'PRÓXIMO · 04 / PERCURSO',
+    eyebrow: 'PRÓXIMO · 04 / TRAJETÓRIA',
     lineOne: 'Onde tudo isso virou',
     emphasis: 'experiência real',
     to: '/trajetoria',

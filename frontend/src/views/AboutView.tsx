@@ -6,7 +6,7 @@ export default function AboutView() {
   return (
     <section className="page container" aria-labelledby="about-title">
       <header className="page-heading">
-        <p className="eyebrow">PERFIL / 02</p>
+        <p className="eyebrow">SOBRE / 02</p>
         <h1 id="about-title">Prazer, Diego</h1>
         <p>Gosto de transformar ideias em ferramentas que as pessoas realmente queiram usar.</p>
       </header>
