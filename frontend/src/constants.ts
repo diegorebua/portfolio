@@ -30,6 +30,20 @@ export const PROJECTS: Project[] = [
       mp4: '/assets/dramilenatakenaka/preview-98374f2fd2.mp4'
     },
     category: 'fullstack'
+  },
+  {
+    id: '3',
+    title: 'IX JOUNISO\u00A0— jornada odontológica',
+    summary: 'Site de divulgação da Jornada Odontológica da Universidade de Sorocaba, com programação, ingressos e contagem regressiva.',
+    tech: ['React', 'JavaScript', 'GSAP', 'WebGL', 'Vite', 'Docker'],
+    image: '/assets/ix-jouniso/ix-jouniso.webp',
+    link: 'https://ix-jouniso.diegorebua.workers.dev',
+    preview: {
+      poster: '/assets/ix-jouniso/preview-poster-6274c5aff5.webp',
+      webm: '/assets/ix-jouniso/preview-59c432af07.webm',
+      mp4: '/assets/ix-jouniso/preview-7cca503402.mp4'
+    },
+    category: 'frontend'
   }
 ];
 
