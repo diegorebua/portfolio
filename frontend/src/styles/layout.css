@@ -50,6 +50,17 @@
 }
 @media (min-width: 64rem) {
   .layout-grid--cards { grid-template-columns: repeat(2, minmax(0, 1fr)); --grid-gap: var(--space-lg); }
+  /* A last card alone in its row spans it, with the image beside the text. The
+     column gap adds the card padding, so both halves line up with the row above. */
+  .layout-grid--cards > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid; grid-template: auto auto auto 1fr / repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--grid-gap) + 2.5rem);
+  }
+  .layout-grid--cards > :last-child:nth-child(odd) > * { grid-column: 2; }
+  .layout-grid--cards > :last-child:nth-child(odd) > .work-visual { grid-column: 1; grid-row: 1 / -1; align-self: start; }
+  .layout-grid--cards > :last-child:nth-child(odd) > .work-visual + * { margin-top: 0.35rem; }
+  .layout-grid--cards > :last-child:nth-child(odd) > .work-tags { grid-row: 4; }
   .layout-grid--about { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); }
   .layout-grid--skill-group { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); }
   .layout-grid--experience { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr); }
