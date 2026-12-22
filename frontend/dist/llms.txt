@@ -15,6 +15,7 @@
 
 - [Site Institucional Dra. Milena Takenaka](https://dramilenatakenaka.com): site institucional para consultório odontológico, com Vue 3, TypeScript e Docker.
 - [Nozzle Lab](https://nozzle-qmu.pages.dev): plataforma de gestão para negócios de impressão 3D, com React, NestJS, TypeScript, PostgreSQL e Prisma.
+- [IX JOUNISO](https://ix-jouniso.diegorebua.workers.dev): site de divulgação da Jornada Odontológica da Universidade de Sorocaba, com React, GSAP e WebGL.
 
 ## Links
 
