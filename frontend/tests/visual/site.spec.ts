@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { PROJECTS } from '../../src/constants';
 import { test, expect, routes, ready, assertLayout, visual } from './fixtures';
 
 for (const route of routes) {
@@ -48,21 +49,22 @@ test('navigation: overlay and keyboard', async ({ page }, info) => {
   await expect(page.locator('body')).not.toHaveCSS('position', 'fixed');
 });
 
-test('projects: card swap by drag', async ({ page, context }, info) => {
+test('projects: cards show the full details', async ({ page }, info) => {
   await page.goto('/projetos');
   await ready(page);
-  // Drag the front card to the left: Nozzle Lab, the second card, comes forward
-  // and the drag does not open the project link.
-  const front = page.locator('.card-swap-card.is-front');
-  const box = (await front.boundingBox())!;
-  const y = box.y + box.height / 2;
-  await page.mouse.move(box.x + box.width * 0.7, y);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.2, y, { steps: 10 });
-  await page.mouse.up();
-  await expect(page.getByRole('heading', { level: 2, name: 'Nozzle Lab' })).toBeVisible();
-  expect(context.pages()).toHaveLength(1);
-  await ready(page);
+  const cards = page.locator('.work-card');
+  await expect(cards).toHaveCount(PROJECTS.length);
+  for (const [index, project] of PROJECTS.entries()) {
+    const card = cards.nth(index);
+    await expect(card.getByRole('heading', { level: 2 })).toHaveText(project.title);
+    await expect(card.getByText(project.description)).toBeVisible();
+    for (const tech of project.tech) await expect(card.getByText(tech, { exact: true })).toBeVisible();
+    await expect(card.getByRole('link')).toHaveAttribute('href', project.link!);
+  }
+  // The keyboard focus must stay visible over the screenshot.
+  const link = cards.first().getByRole('link');
+  await link.focus();
+  await expect(link).toBeFocused();
   await assertLayout(page);
   await visual(page, info, 'projetos-gallery.png');
 });

@@ -1,34 +1,37 @@
 import ArrowIcon from './ArrowIcon';
-import { useState } from 'react';
 import { useHoverPreview } from '../hooks/useHoverPreview';
 import type { Project } from '../types';
 
 // Each WebP has a 1280w master and a 640w variant with the "-640" suffix.
-const smallVariant = (src: string) => src.replace(/\.webp$/, '-640.webp');
-const srcSetFor = (src: string) => `${smallVariant(src)} 640w, ${src} 1280w`;
+const srcSetFor = (src: string) => `${src.replace(/\.webp$/, '-640.webp')} 640w, ${src} 1280w`;
+
+const CATEGORY_LABELS: Record<Project['category'], string> = {
+  frontend: 'FRONT-END',
+  backend: 'BACK-END',
+  fullstack: 'FULL STACK',
+};
 
 type Props = {
   project: Project;
   index: number;
-  compact?: boolean;
+  /** Projects page: adds the index line, the full description and every technology. */
+  detailed?: boolean;
 };
 
-export default function ProjectCard({ project, index, compact = false }: Props) {
-  const images = project.images?.length ? project.images : [project.image];
-  const [activeImage, setActiveImage] = useState(0);
-  // The scroll recording only plays in the compact home cards.
-  const preview = compact ? project.preview : undefined;
+export default function ProjectCard({ project, index, detailed = false }: Props) {
+  const { preview } = project;
   const { videoRef, source, isPlaying, start, stop, onPointerDown, onPlaying } = useHoverPreview(preview);
-  const cover = preview?.poster ?? images[activeImage];
+  const cover = preview?.poster ?? project.image;
+  // On the home the cards sit under a section h2; here they follow the page h1.
+  const Heading = detailed ? 'h2' : 'h3';
 
   return (
     <article
-      className={`work-card${compact ? ' work-card-compact' : ''}`}
+      className="work-card"
       onMouseEnter={preview ? start : undefined}
       onMouseLeave={preview ? stop : undefined}
       onPointerDown={preview ? onPointerDown : undefined}
     >
-      {!compact && <div className="work-card-meta"><span>{String(index + 1).padStart(2, '0')} / PROJETO</span><span>FULL STACK</span></div>}
       <a
         className="work-visual"
         href={project.link}
@@ -41,12 +44,10 @@ export default function ProjectCard({ project, index, compact = false }: Props) 
         onBlur={preview ? stop : undefined}
       >
         <img
-          key={cover}
-          className={!compact && images.length > 1 ? 'work-gallery-image' : undefined}
           src={cover}
           srcSet={srcSetFor(cover)}
-          sizes={compact ? '(min-width: 64rem) 40rem, 100vw' : '(min-width: 80rem) 80rem, 100vw'}
-          alt={preview ? `Captura do projeto ${project.title}` : `Captura ${activeImage + 1} de ${images.length} do projeto ${project.title}`}
+          sizes="(min-width: 64rem) 40rem, 100vw"
+          alt={`Captura do projeto ${project.title}`}
           loading={index === 0 ? 'eager' : 'lazy'}
           decoding="async"
         />
@@ -67,28 +68,12 @@ export default function ProjectCard({ project, index, compact = false }: Props) 
         )}
         <span className="work-visual-arrow" aria-hidden="true" data-magnetic data-magnetic-strength="0.32"><ArrowIcon /></span>
       </a>
+      {detailed && <div className="work-card-meta"><span>{String(index + 1).padStart(2, '0')} / PROJETO</span><span>{CATEGORY_LABELS[project.category]}</span></div>}
       <div className="work-card-heading">
-        <h3>{project.title}</h3>
+        <Heading>{project.title}</Heading>
       </div>
-      {compact && <p className="work-summary">{project.summary}</p>}
-      {!compact && <p className="work-description">{project.description}</p>}
-      <div className="work-tags">{project.tech.slice(0, compact ? 3 : undefined).map(tech => <span key={tech}>{tech}</span>)}</div>
-      {!compact && images.length > 1 && (
-        <div className="work-gallery" role="group" aria-label={`Imagens de ${project.title}`} data-glass-surface>
-          {images.map((image, imageIndex) => (
-            <button
-              key={image}
-              type="button"
-              className={activeImage === imageIndex ? 'is-active' : ''}
-              onClick={() => setActiveImage(imageIndex)}
-              aria-label={`Mostrar imagem ${imageIndex + 1} de ${images.length}`}
-              aria-pressed={activeImage === imageIndex}
-            >
-              <img src={smallVariant(image)} alt="" loading="lazy" decoding="async" />
-            </button>
-          ))}
-        </div>
-      )}
+      <p className="work-summary">{detailed ? project.description : project.summary}</p>
+      <div className="work-tags">{(detailed ? project.tech : project.tech.slice(0, 3)).map(tech => <span key={tech}>{tech}</span>)}</div>
     </article>
   );
 }

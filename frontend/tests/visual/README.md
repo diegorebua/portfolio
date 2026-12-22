@@ -11,15 +11,15 @@ volume isolado, sem substituir o `node_modules` do host. Nenhuma porta é expost
 
 - Início, Sobre, Stack, Projetos, Trajetória e Contato.
 - Mobile 390×844, tablet 768×1024, desktop 1440×900 e 1920×1080.
-- Página completa, menu aberto e segundo projeto da pilha de Projetos: 32 capturas.
+- Página completa, menu aberto e foco em um card de Projetos: 32 capturas.
 - Overflow horizontal da página e dos elementos, alinhamento dos containers,
   texto cortado, sobreposição na stack e altura/conteúdo da Hero.
 - Abaixo de 64rem: menu em tela cheia, scroll bloqueado, Tab, Escape e
   restauração do foco. A partir de 64rem, a barra de navegação (dock) substitui
   o menu: links visíveis, página atual, foco por teclado e navegação; nesses
   projetos, `menu.png` registra a barra com foco em "Contato".
-- Projetos em pilha (card swap): o card da frente é arrastado para a esquerda,
-  o segundo projeto vem para a frente e o arraste não abre o link. A captura
+- Projetos em cards: cada projeto mostra título, descrição completa, todas as
+  tecnologias e o link. A captura registra o foco por teclado no primeiro card e
   mantém o nome `projetos-gallery.png` usado pelo fluxo de aprovação.
 - Quatro testes adicionais exercitam scroll reveal e navegação com movimento
   ativo e exigem que todo bloco revelado termine com opacidade 1.

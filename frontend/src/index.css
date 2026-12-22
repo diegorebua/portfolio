@@ -490,10 +490,9 @@ img { display: block; max-width: 100%; }
 .page-heading h1 { margin: 0 0 1.4rem; font-size: var(--type-page); font-weight: 700; letter-spacing: -0.09em; line-height: 1; text-wrap: balance; }
 .page-heading > p:last-child { max-width: var(--reading-width); margin: 0; color: var(--muted); font-size: var(--type-intro); line-height: 1.65; }
 
-/* Project previews and gallery */
-.work-card { min-width: 0; }
-.work-card-compact {
-  display: flex; flex-direction: column;
+/* Project cards, shared by the home and the projects page */
+.work-card {
+  min-width: 0; display: flex; flex-direction: column;
   padding: clamp(0.9rem, 2vw, 1.25rem) clamp(0.9rem, 2vw, 1.25rem) clamp(1.25rem, 2.6vw, 1.6rem);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-glass-lg);
@@ -501,19 +500,16 @@ img { display: block; max-width: 100%; }
   box-shadow: var(--glass-shadow);
   transition: border-color 280ms ease, box-shadow 280ms ease;
 }
-.work-card-compact:hover { border-color: var(--glass-border-strong); box-shadow: var(--glass-shadow-hover); }
-.work-card-compact .work-visual { border-radius: var(--radius-glass-sm); }
-.work-card-compact .work-card-heading { margin-top: 1.15rem; }
-.work-card-compact .work-card-heading h3 { text-wrap: balance; }
+.work-card:hover { border-color: var(--glass-border-strong); box-shadow: var(--glass-shadow-hover); }
 .work-summary { max-width: 34rem; margin: 0.6rem 0 0; color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
-.work-card-compact .work-tags { margin-top: auto; padding-top: 1.2rem; }
-.work-card-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; line-height: 1.6; margin-bottom: 0.9rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.63rem; letter-spacing: 0.08em; }
+.work-card .work-tags { margin-top: auto; padding-top: 1.2rem; }
+.work-card-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; line-height: 1.6; margin-top: 1.15rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.63rem; letter-spacing: 0.08em; }
 .work-visual {
   position: relative; display: block; overflow: hidden;
-  aspect-ratio: var(--ratio-preview);
+  aspect-ratio: var(--ratio-card);
   background: var(--surface-soft);
   border: 1px solid var(--glass-border);
-  border-radius: var(--radius-glass-md);
+  border-radius: var(--radius-glass-sm);
   box-shadow: var(--glass-shadow);
   transition: border-color 280ms ease, box-shadow 280ms ease, transform 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -532,13 +528,10 @@ img { display: block; max-width: 100%; }
   transform: translateY(-3px);
 }
 .work-visual:hover::after { opacity: 1; }
-.work-card-compact .work-visual { aspect-ratio: var(--ratio-card); }
 .work-visual img {
   width: 100%; height: 100%; object-fit: cover; object-position: top center;
-  scale: 1.12;
   transition: scale 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.work-visual:hover img { scale: 1.16; }
 /* Scroll recording over the poster; it fades in once frames are playing. */
 .work-preview {
   position: absolute; inset: 0; z-index: 1;
@@ -550,13 +543,8 @@ img { display: block; max-width: 100%; }
 .work-preview.is-playing { opacity: 1; }
 /* The recordings already match the card ratio: show them whole and zoom
    only slightly on hover, from the top so the site's header stays in frame. */
-.work-card-compact .work-visual img, .work-preview { scale: 1; transform-origin: top center; }
-.work-card-compact .work-visual:hover img, .work-visual:hover .work-preview { scale: 1.03; }
-@keyframes gallery-image-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.work-gallery-image { animation: gallery-image-fade 240ms ease-out; }
+.work-visual img, .work-preview { scale: 1; transform-origin: top center; }
+.work-visual:hover img, .work-visual:hover .work-preview { scale: 1.03; }
 
 /* Liquid Glass floating lens over project screenshot */
 .work-visual-arrow {
@@ -576,9 +564,9 @@ img { display: block; max-width: 100%; }
 }
 .work-visual:hover .work-visual-arrow .icon-arrow { transform: translate(1.5px, -1.5px); }
 
-.work-card-heading { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-top: 1.35rem; }
-.work-card-heading h3 { margin: 0; font-size: var(--type-card); font-weight: 600; letter-spacing: -0.055em; line-height: 1.2; }
-.work-description { max-width: 740px; margin: 1.15rem 0 0; color: var(--muted); font-size: 1rem; line-height: 1.7; }
+.work-card-heading { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-top: 1.15rem; }
+.work-card-meta + .work-card-heading { margin-top: 0.6rem; }
+.work-card-heading :is(h2, h3) { margin: 0; font-size: var(--type-card); font-weight: 600; letter-spacing: -0.055em; line-height: 1.2; text-wrap: balance; }
 .work-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.2rem; }
 .work-tags span {
   padding: 0.36rem 0.78rem;
@@ -588,98 +576,6 @@ img { display: block; max-width: 100%; }
   box-shadow: inset 0 1px 0 var(--glass-highlight);
   color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.63rem;
 }
-
-/* Liquid Glass gallery dock */
-.work-gallery {
-  display: inline-flex; flex-wrap: wrap; gap: 0.6rem;
-  max-width: 100%; margin-top: 1.65rem; padding: 0.5rem;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-glass-md);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  overflow: hidden;
-}
-.work-gallery button {
-  width: clamp(4.75rem, 9.5vw, 6.25rem); aspect-ratio: var(--ratio-thumbnail);
-  padding: 0; overflow: hidden;
-  border: 1.5px solid transparent; border-radius: 10px;
-  background: var(--surface-soft); opacity: 0.58;
-  transition: border-color 200ms ease, opacity 200ms ease, transform 200ms ease, box-shadow 200ms ease;
-}
-.work-gallery button:hover, .work-gallery button.is-active {
-  border-color: var(--accent-bright); opacity: 1;
-  box-shadow: 0 0 0 1px rgba(244, 247, 251, 0.45), 0 6px 18px rgba(0, 0, 0, 0.45);
-}
-.work-gallery button:hover { transform: translateY(-1px); }
-.work-gallery img { width: 100%; height: 100%; object-fit: cover; }
-
-/* Projects showcase — stacked cards in perspective (CardSwap) */
-.card-swap {
-  /* Skewed cards overhang their box slightly; keep that inside the stage. */
-  padding-block: 4%;
-}
-.card-swap-stage {
-  position: relative;
-  aspect-ratio: var(--swap-stage-ratio);
-  perspective: 900px;
-  perspective-origin: 30% 60%;
-}
-.card-swap-card {
-  position: absolute; left: 0; bottom: 0;
-  width: var(--swap-card-width);
-  aspect-ratio: var(--ratio-preview);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-glass-md);
-  background: var(--surface-soft);
-  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.75), inset 0 1px 0 var(--glass-highlight);
-  overflow: hidden;
-  backface-visibility: hidden;
-  /* No will-change: Chrome would keep the raster scale of a card first drawn
-     at the back of the stack and blur it once it comes to the front.
-     GSAP owns the transform; no CSS transition may lag it (the reduced-motion
-     rule would otherwise transition every property for one frame). */
-  transition-property: none;
-}
-.card-swap-card.is-front { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.card-swap-card.is-front.is-dragging, .card-swap-card.is-dragging * { cursor: grabbing; }
-.card-swap-card:not(.is-front) { cursor: pointer; }
-.card-swap-card:not(.is-front)::after {
-  content: ''; position: absolute; inset: 0; z-index: 4;
-  background: rgba(10, 10, 12, 0.42);
-  transition: background 240ms ease;
-}
-.card-swap-card:not(.is-front):hover::after { background: rgba(10, 10, 12, 0.24); }
-.card-swap-content, .project-swap-card { display: block; width: 100%; height: 100%; }
-.project-swap-card { position: relative; }
-.project-swap-card img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-.project-swap-card::before {
-  content: ''; position: absolute; inset: 0; z-index: 1;
-  /* Phones: the two-line title lifts the caption, so the scrim reaches higher. */
-  background: linear-gradient(0deg, rgba(8, 9, 12, 0.94) 0%, rgba(8, 9, 12, 0.78) 40%, rgba(8, 9, 12, 0.3) 64%, transparent 80%);
-  pointer-events: none;
-}
-@media (min-width: 40rem) {
-  .project-swap-card::before { background: linear-gradient(0deg, rgba(8, 9, 12, 0.92) 0%, rgba(8, 9, 12, 0.66) 30%, rgba(8, 9, 12, 0.18) 52%, transparent 66%); }
-}
-.project-swap-card img { -webkit-user-drag: none; }
-.project-swap-caption {
-  position: absolute; left: clamp(1rem, 3vw, 1.5rem); right: 5rem; bottom: clamp(1rem, 3vw, 1.4rem); z-index: 2;
-  display: flex; flex-direction: column; gap: 0.35rem;
-  color: #F5F5F3;
-}
-.project-swap-caption span { color: #C5CAD2; font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.09em; }
-.project-swap-caption strong { font-size: clamp(1.1rem, 2.4vw, 1.6rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.2; }
-/* Same arrow as the footer titles: thin, accent colour, nudged on hover. */
-.project-swap-arrow {
-  position: absolute; right: clamp(1rem, 3vw, 1.5rem); bottom: clamp(0.8rem, 2.6vw, 1.2rem); z-index: 2;
-  color: var(--accent);
-  font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem); line-height: 1;
-  transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.project-swap-arrow .icon-arrow { display: block; stroke-width: 1; }
-.project-swap-card:hover .project-swap-arrow, .project-swap-card:focus-visible .project-swap-arrow { transform: translate(0.14em, -0.1em); }
-
-.project-details h2 { margin: 0; font-size: var(--type-card); font-weight: 600; letter-spacing: -0.055em; line-height: 1.15; }
 
 /* About */
 .about-grid { align-items: start; }
@@ -1055,7 +951,6 @@ img { display: block; max-width: 100%; }
   .menu-button { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
   .work-visual-arrow { backdrop-filter: blur(16px) saturate(190%); -webkit-backdrop-filter: blur(16px) saturate(190%); }
   .work-tags span { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-  .work-gallery { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
   .about-portrait figcaption { backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%); }
   .about-principles { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
   .capability-panel { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }

@@ -28,7 +28,7 @@ export default function HomeView() {
           <div className="section-heading">
             <h2 id="selected-work-title">Projetos que<br />geram <em className="editorial-serif">resultado.</em></h2>
           </div>
-          <div className="work-grid layout-grid layout-grid--cards">{PROJECTS.map((project, index) => <ProjectCard key={project.id} project={project} index={index} compact />)}</div>
+          <div className="work-grid layout-grid layout-grid--cards">{PROJECTS.map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}</div>
           <div className="home-projects-action"><Link className="text-link" to="/projetos" data-glass-surface data-magnetic>Ver todos os projetos <span aria-hidden="true"><ArrowIcon /></span></Link></div>
         </div>
       </section>
