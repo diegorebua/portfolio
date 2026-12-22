@@ -14,13 +14,14 @@ const CATEGORY_LABELS: Record<Project['category'], string> = {
 type Props = {
   project: Project;
   index: number;
-  /** Projects page: adds the index line and every technology. */
+  /** Projects page: adds the index line and every technology, and plays the preview on its own. */
   detailed?: boolean;
 };
 
 export default function ProjectCard({ project, index, detailed = false }: Props) {
   const { preview } = project;
-  const { videoRef, source, isPlaying, start, stop, onPointerDown, onPlaying } = useHoverPreview(preview);
+  const { videoRef, source, isPlaying, start, stop, onPointerDown, onPlaying } = useHoverPreview(preview, detailed);
+  const playsOnDemand = preview !== undefined && !detailed;
   const cover = preview?.poster ?? project.image;
   // On the home the cards sit under a section h2; here they follow the page h1.
   const Heading = detailed ? 'h2' : 'h3';
@@ -28,9 +29,9 @@ export default function ProjectCard({ project, index, detailed = false }: Props)
   return (
     <article
       className="work-card"
-      onMouseEnter={preview ? start : undefined}
-      onMouseLeave={preview ? stop : undefined}
-      onPointerDown={preview ? onPointerDown : undefined}
+      onMouseEnter={playsOnDemand ? start : undefined}
+      onMouseLeave={playsOnDemand ? stop : undefined}
+      onPointerDown={playsOnDemand ? onPointerDown : undefined}
     >
       <a
         className="work-visual"
@@ -40,8 +41,8 @@ export default function ProjectCard({ project, index, detailed = false }: Props)
         aria-label={`Abrir ${project.title} em nova aba`}
         data-cursor="project"
         data-glass-surface
-        onFocus={preview ? start : undefined}
-        onBlur={preview ? stop : undefined}
+        onFocus={playsOnDemand ? start : undefined}
+        onBlur={playsOnDemand ? stop : undefined}
       >
         <img
           src={cover}

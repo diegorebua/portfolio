@@ -14,7 +14,7 @@ export interface Project {
   link?: string;
   image: string;
   images?: string[];
-  /** Scroll recording played on hover or touch in the project cards. */
+  /** Scroll recording: plays on hover or touch on the home and on its own in the projects page. */
   preview?: ProjectPreview;
   category: 'frontend' | 'backend' | 'fullstack';
 }

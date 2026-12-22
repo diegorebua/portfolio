@@ -9,15 +9,18 @@ const HOVER_QUERY = '(hover: hover) and (pointer: fine)';
 // Start buffering a little before the card scrolls into view, so the first
 // hover or touch plays at once.
 const PRELOAD_MARGIN = '300px 0px';
+// Autoplay starts once this share of the card image is on screen.
+const AUTOPLAY_RATIO = 0.35;
 
-type Trigger = 'hover' | 'touch';
+type Trigger = 'hover' | 'touch' | 'visible';
 
 const matches = (query: string) => window.matchMedia(query).matches;
 
 const pickSource = (video: HTMLVideoElement, preview: ProjectPreview) =>
   video.canPlayType('video/webm; codecs="vp9"') ? preview.webm : preview.mp4;
 
-export function useHoverPreview(preview?: ProjectPreview) {
+/** With `autoPlay` the video runs while it is on screen, instead of on hover or touch. */
+export function useHoverPreview(preview?: ProjectPreview, autoPlay = false) {
   const videoRef = useRef<HTMLVideoElement>(null);
   // What is asking for playback right now, if anything.
   const trigger = useRef<Trigger | null>(null);
@@ -98,6 +101,23 @@ export function useHoverPreview(preview?: ProjectPreview) {
     const video = videoRef.current;
     if (source && video && trigger.current) playFromStart(video);
   }, [source, playFromStart]);
+
+  // Autoplay: pause off screen and resume from the same point on the way back.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!autoPlay || !source || !video) return undefined;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.at(-1)?.isIntersecting) {
+        video.pause();
+        return;
+      }
+      trigger.current = 'visible';
+      video.muted = true;
+      video.play().catch(() => setIsPlaying(false));
+    }, { threshold: AUTOPLAY_RATIO });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [autoPlay, source]);
 
   // Reveal the video only once frames are actually playing, so the poster
   // never flashes to an empty box while the file loads.
