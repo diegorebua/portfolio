@@ -6,7 +6,7 @@ export default function CapabilitiesView() {
       <header className="page-heading">
         <p className="eyebrow">ATUAÇÃO / 03</p>
         <h1 id="capabilities-title">Atuação</h1>
-        <p>IA acelera a escrita de código, mas produto bom ainda depende de critério. É assim que eu desenho, construo e coloco sistemas no ar.</p>
+        <p>Como desenho, construo e coloco sistemas no ar.</p>
       </header>
       <div className="capability-groups">
         {CAPABILITIES.map(group => (
@@ -24,19 +24,15 @@ export default function CapabilitiesView() {
               <p>{group.summary}</p>
             </div>
             <div className="capability-panel" data-glass-surface>
-              <div className="capability-pillars">
+              <ul className="capability-pillars">
                 {group.pillars.map((pillar, index) => (
-                  <div className="capability-pillar" key={pillar.title}>
-                    <span className="capability-pillar-index">0{index + 1}</span>
-                    <div>
-                      <h3>{pillar.title}</h3>
-                      <p>{pillar.detail}</p>
-                    </div>
-                  </div>
+                  <li className="capability-pillar" key={pillar}>
+                    <span className="capability-pillar-index" aria-hidden="true">0{index + 1}</span>
+                    <span>{pillar}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
               <div className="capability-tools">
-                <span className="eyebrow">BASE TÉCNICA</span>
                 <div className="work-tags">
                   {group.tools.map(tool => <span key={tool}>{tool}</span>)}
                 </div>

@@ -50,20 +50,11 @@ export const CAPABILITIES: CapabilityGroup[] = [
     eyebrow: '01 / CAMADA VISUAL',
     titlePrefix: 'Produto e ',
     titleEmphasis: 'Interface',
-    summary: 'Não basta ficar bonito no primeiro clique — a interface precisa guiar quem usa, carregar rápido e continuar simples de evoluir.',
+    summary: 'Interfaces que guiam quem usa, carregam rápido e são simples de evoluir.',
     pillars: [
-      {
-        title: 'Fluxo do usuário',
-        detail: 'Antes de abrir código ou prompt, organizo a jornada para quem usa entender o que fazer em segundos.',
-      },
-      {
-        title: 'Estrutura de interface',
-        detail: 'Componentes, tokens e animações organizados para o produto crescer sem virar remendo.',
-      },
-      {
-        title: 'Velocidade e responsividade',
-        detail: 'Do celular ao desktop largo, cuidando de carregamento, contraste e navegação por teclado.',
-      },
+      'Jornada clara antes do código',
+      'Componentes e tokens organizados',
+      'Rápido do celular ao desktop',
     ],
     tools: ['React', 'Vue 3', 'TypeScript', 'Tailwind CSS'],
   },
@@ -72,20 +63,11 @@ export const CAPABILITIES: CapabilityGroup[] = [
     eyebrow: '02 / CAMADA DE DADOS',
     titlePrefix: 'Sistemas e ',
     titleEmphasis: 'Arquitetura',
-    summary: 'Código gerado sem arquitetura quebra rápido em produção. Aqui o foco é garantir dados íntegros, contratos claros e manutenção leve.',
+    summary: 'Dados íntegros, contratos claros e manutenção leve.',
     pillars: [
-      {
-        title: 'Regras e APIs',
-        detail: 'Serviços tipados e validados na borda, separando entrada, regra de negócio e acesso a dados.',
-      },
-      {
-        title: 'Modelagem de dados',
-        detail: 'Bancos relacionais e NoSQL estruturados para integridade e consultas rápidas quando o uso cresce.',
-      },
-      {
-        title: 'Testes e clareza',
-        detail: 'Código legível e testes nos fluxos críticos para evoluir o sistema sem quebrar produção.',
-      },
+      'APIs tipadas e validadas na borda',
+      'Modelagem relacional e NoSQL',
+      'Testes nos fluxos críticos',
     ],
     tools: ['Node.js', 'NestJS', 'Java', 'Go', 'PostgreSQL', 'MongoDB', 'Prisma'],
   },
@@ -94,20 +76,11 @@ export const CAPABILITIES: CapabilityGroup[] = [
     eyebrow: '03 / CAMADA DE ENTREGA',
     titlePrefix: 'Infraestrutura e ',
     titleEmphasis: 'IA',
-    summary: 'Uso IA como alavanca dentro de um processo disciplinado — com revisão técnica, ambiente padronizado e deploy previsível.',
+    summary: 'IA como alavanca, com revisão técnica e deploy previsível.',
     pillars: [
-      {
-        title: 'Engenharia com IA',
-        detail: 'Uso agentes e automações para prototipar e acelerar entregas, mantendo arquitetura, segurança e revisão sob critério humano.',
-      },
-      {
-        title: 'Ambiente com Docker',
-        detail: 'Containers padronizados para o sistema rodar igual no desenvolvimento, nos testes e no servidor.',
-      },
-      {
-        title: 'Deploy e operação',
-        detail: 'Publicação em nuvem e edge com baixa latência, estabilidade e manutenção simples.',
-      },
+      'Agentes de IA com revisão humana',
+      'Ambiente padronizado em Docker',
+      'Publicação em nuvem e edge',
     ],
     tools: ['Workflows com IA', 'Docker', 'AWS', 'Cloudflare', 'CI/CD'],
   },
