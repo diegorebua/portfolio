@@ -44,6 +44,20 @@ export const PROJECTS: Project[] = [
       mp4: '/assets/ix-jouniso/preview-7f236b80ad.mp4'
     },
     category: 'frontend'
+  },
+  {
+    id: '4',
+    title: 'Rancho Caçador\u00A0— ovos caipira',
+    summary: 'Passeio 3D por um rancho produtor de ovos em Taquarivaí-SP, com pedido montado na página e enviado pelo WhatsApp.',
+    tech: ['React', 'TypeScript', 'Three.js', 'GSAP', 'Tailwind CSS', 'Docker'],
+    image: '/assets/rancho-cacador/rancho-cacador.webp',
+    link: 'https://rancho-cacador.diegorebua.workers.dev',
+    preview: {
+      poster: '/assets/rancho-cacador/preview-poster-fa38876344.webp',
+      webm: '/assets/rancho-cacador/preview-2dfd923f11.webm',
+      mp4: '/assets/rancho-cacador/preview-5667f31e93.mp4'
+    },
+    category: 'frontend'
   }
 ];
 

@@ -16,6 +16,7 @@
 - [Site Institucional Dra. Milena Takenaka](https://dramilenatakenaka.com): site institucional para consultório odontológico, com Vue 3, TypeScript e Docker.
 - [Nozzle Lab](https://nozzle-qmu.pages.dev): plataforma de gestão para negócios de impressão 3D, com React, NestJS, TypeScript, PostgreSQL e Prisma.
 - [IX JOUNISO](https://ix-jouniso.diegorebua.workers.dev): site de divulgação da Jornada Odontológica da Universidade de Sorocaba, com React, GSAP e WebGL.
+- [Rancho Caçador](https://rancho-cacador.diegorebua.workers.dev): site 3D de um produtor de ovos caipira em Taquarivaí-SP, com pedido pelo WhatsApp, feito com React, TypeScript, Three.js e GSAP.
 
 ## Links
 
