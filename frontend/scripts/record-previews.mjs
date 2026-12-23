@@ -25,7 +25,8 @@ const FPS = 30;
 const SETTLE_MS = 6000;
 // A human-like tour: a short beat on the hero, then one trackpad-style flick
 // per section with a pause to let its animations play, and a smooth return to
-// the top so the loop restarts seamlessly.
+// the top so the loop restarts seamlessly. Tall sections are scenes driven by
+// the scroll, so they are travelled at a steady pace instead of skipped.
 const TOUR = {
   holdTop: 400,
   flickBase: 650, // ms per flick, plus flickPerPixel for the distance travelled
@@ -34,7 +35,11 @@ const TOUR = {
   dwell: 1300,
   dwellLast: 1500,
   minStep: 200, // stops closer than this to the previous one are skipped
+  sceneViewports: 3, // sections taller than this many screens count as scenes
+  scenePerPixel: 0.55, // ms per pixel travelled inside a scene
+  sceneDwell: 500,
   returnDuration: 1900,
+  returnViewports: 10, // longer pages cut back to the top: the glide would be a blur
   holdEnd: 900,
 };
 
@@ -86,6 +91,7 @@ async function recordFrames(browser, url) {
       };
       const flick = bezier(0.3, 0, 0.15, 1);
       const glide = bezier(0.45, 0, 0.25, 1);
+      const ride = bezier(0.3, 0.2, 0.7, 0.8);
       const tween = (from, to, duration, ease) => new Promise(resolve => {
         const start = performance.now();
         const step = now => {
@@ -99,30 +105,42 @@ async function recordFrames(browser, url) {
 
       // Stop at the top of every top-level section, then at the very bottom.
       const bottom = document.documentElement.scrollHeight - window.innerHeight;
-      const tops = [...document.querySelectorAll('section, footer')]
+      const clamp = top => Math.min(Math.max(top, 0), bottom);
+      const sections = [...document.querySelectorAll('section, footer')]
         .filter(element => !element.parentElement?.closest('section, footer'))
-        .map(element => Math.round(element.getBoundingClientRect().top + window.scrollY));
+        .map(element => {
+          const { top, height } = element.getBoundingClientRect();
+          const start = Math.round(top + window.scrollY);
+          const isScene = height > window.innerHeight * tour.sceneViewports;
+          return { top: clamp(start), sceneEnd: isScene ? clamp(Math.round(start + height - window.innerHeight)) : undefined };
+        });
       const stops = [];
-      for (const top of [...tops, bottom].map(top => Math.min(Math.max(top, 0), bottom)).sort((a, b) => a - b)) {
-        const previous = stops.at(-1) ?? 0;
-        if (top - previous < tour.minStep) {
-          if (top === bottom && stops.length > 0) stops[stops.length - 1] = bottom;
+      for (const { top, sceneEnd } of [...sections, { top: bottom }].sort((a, b) => a.top - b.top)) {
+        const previous = stops.at(-1)?.top ?? 0;
+        if (sceneEnd === undefined && top - previous < tour.minStep) {
+          if (top === bottom && stops.length > 0) stops[stops.length - 1].top = bottom;
           continue;
         }
-        stops.push(top);
+        if (top > previous) stops.push({ top });
+        if (sceneEnd !== undefined) stops.push({ top: sceneEnd, isScene: true });
       }
 
       window.scrollTo(0, 0);
       await wait(tour.holdTop);
       let position = 0;
-      for (const [index, stop] of stops.entries()) {
-        const duration = Math.min(tour.flickBase + (stop - position) * tour.flickPerPixel, tour.flickMax);
-        await tween(position, stop, duration, flick);
-        position = stop;
-        await wait(index === stops.length - 1 ? tour.dwellLast : tour.dwell);
+      for (const [index, { top, isScene }] of stops.entries()) {
+        const distance = top - position;
+        if (isScene) await tween(position, top, distance * tour.scenePerPixel, ride);
+        else await tween(position, top, Math.min(tour.flickBase + distance * tour.flickPerPixel, tour.flickMax), flick);
+        position = top;
+        if (index === stops.length - 1) await wait(tour.dwellLast);
+        else if (isScene) await wait(tour.sceneDwell);
+        else if (!stops[index + 1].isScene) await wait(tour.dwell);
       }
-      await tween(position, 0, tour.returnDuration, glide);
-      await wait(tour.holdEnd);
+      if (position <= window.innerHeight * tour.returnViewports) {
+        await tween(position, 0, tour.returnDuration, glide);
+        await wait(tour.holdEnd);
+      }
     }, TOUR);
 
     const end = Date.now() / 1000;
@@ -157,9 +175,16 @@ function writeConcatList(workDir, { frames, end }) {
   return list;
 }
 
+// The JPEG frames are full range BT.601. Kept that way, the WebM fails to decode
+// about half the time in Chrome on macOS, so both files use standard BT.709.
+const COLOR = {
+  convert: 'in_range=full:out_range=limited:in_color_matrix=bt601:out_color_matrix=bt709',
+  tag: 'range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709',
+};
+
 function encodeVideos(list, output) {
   const input = ['-y', '-f', 'concat', '-safe', '0', '-i', list, '-an',
-    '-vf', `fps=${FPS},scale=${OUTPUT.width}:${OUTPUT.height}:flags=lanczos,format=yuv420p`];
+    '-vf', `fps=${FPS},scale=${OUTPUT.width}:${OUTPUT.height}:flags=lanczos:${COLOR.convert},format=yuv420p,setparams=${COLOR.tag}`];
   run('ffmpeg', [...input, '-c:v', 'libvpx-vp9', '-crf', '38', '-b:v', '0', '-row-mt', '1',
     '-deadline', 'good', '-cpu-used', '2', output.webm]);
   run('ffmpeg', [...input, '-c:v', 'libx264', '-crf', '27', '-preset', 'slow', '-profile:v', 'high',

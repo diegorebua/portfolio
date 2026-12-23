@@ -12,8 +12,8 @@ export const PROJECTS: Project[] = [
     link: 'https://nozzle-qmu.pages.dev',
     preview: {
       poster: '/assets/nozzle/preview-poster-4610d3b04d.webp',
-      webm: '/assets/nozzle/preview-b5831cc770.webm',
-      mp4: '/assets/nozzle/preview-01e5d3b53d.mp4'
+      webm: '/assets/nozzle/preview-76af5ee059.webm',
+      mp4: '/assets/nozzle/preview-2313aeff63.mp4'
     },
     category: 'fullstack'
   },
@@ -25,9 +25,9 @@ export const PROJECTS: Project[] = [
     image: '/assets/dramilenatakenaka/dramilenatakenaka.webp',
     link: 'https://dramilenatakenaka.com',
     preview: {
-      poster: '/assets/dramilenatakenaka/preview-poster-4f28b95527.webp',
-      webm: '/assets/dramilenatakenaka/preview-7a5de9e618.webm',
-      mp4: '/assets/dramilenatakenaka/preview-98374f2fd2.mp4'
+      poster: '/assets/dramilenatakenaka/preview-poster-0c47ef3f2e.webp',
+      webm: '/assets/dramilenatakenaka/preview-c70b373121.webm',
+      mp4: '/assets/dramilenatakenaka/preview-1acbfa139b.mp4'
     },
     category: 'fullstack'
   },
@@ -39,9 +39,9 @@ export const PROJECTS: Project[] = [
     image: '/assets/ix-jouniso/ix-jouniso.webp',
     link: 'https://ix-jouniso.diegorebua.workers.dev',
     preview: {
-      poster: '/assets/ix-jouniso/preview-poster-6274c5aff5.webp',
-      webm: '/assets/ix-jouniso/preview-59c432af07.webm',
-      mp4: '/assets/ix-jouniso/preview-7cca503402.mp4'
+      poster: '/assets/ix-jouniso/preview-poster-e45733fb0b.webp',
+      webm: '/assets/ix-jouniso/preview-8d04945ece.webm',
+      mp4: '/assets/ix-jouniso/preview-7f236b80ad.mp4'
     },
     category: 'frontend'
   }

@@ -119,6 +119,12 @@ export function useHoverPreview(preview?: ProjectPreview, autoPlay = false) {
     return () => observer.disconnect();
   }, [autoPlay, source]);
 
+  // Some machines fail to decode the WebM: carry on with the MP4 instead.
+  const onError = useCallback(() => {
+    setIsPlaying(false);
+    if (preview) setSource(current => (current === preview.webm ? preview.mp4 : current));
+  }, [preview]);
+
   // Reveal the video only once frames are actually playing, so the poster
   // never flashes to an empty box while the file loads.
   const onPlaying = useCallback(() => {
@@ -126,5 +132,5 @@ export function useHoverPreview(preview?: ProjectPreview, autoPlay = false) {
     else videoRef.current?.pause();
   }, []);
 
-  return { videoRef, source, isPlaying, start, stop, onPointerDown, onPlaying };
+  return { videoRef, source, isPlaying, start, stop, onPointerDown, onPlaying, onError };
 }

@@ -20,7 +20,7 @@ type Props = {
 
 export default function ProjectCard({ project, index, detailed = false }: Props) {
   const { preview } = project;
-  const { videoRef, source, isPlaying, start, stop, onPointerDown, onPlaying } = useHoverPreview(preview, detailed);
+  const { videoRef, source, isPlaying, start, stop, onPointerDown, onPlaying, onError } = useHoverPreview(preview, detailed);
   const playsOnDemand = preview !== undefined && !detailed;
   const cover = preview?.poster ?? project.image;
   // On the home the cards sit under a section h2; here they follow the page h1.
@@ -65,6 +65,7 @@ export default function ProjectCard({ project, index, detailed = false }: Props)
             aria-hidden="true"
             tabIndex={-1}
             onPlaying={onPlaying}
+            onError={onError}
           />
         )}
         <span className="work-visual-arrow" aria-hidden="true" data-magnetic data-magnetic-strength="0.32"><ArrowIcon /></span>
