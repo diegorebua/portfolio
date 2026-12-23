@@ -61,6 +61,10 @@ export const PROJECTS: Project[] = [
   }
 ];
 
+// Shown on the home, in this order. The projects page lists all of them.
+const FEATURED_PROJECT_IDS = ['4', '1'];
+export const FEATURED_PROJECTS: Project[] = FEATURED_PROJECT_IDS.flatMap(id => PROJECTS.filter(project => project.id === id));
+
 export const SKILLS: Skill[] = [
   { name: 'Java', icon: '/assets/tech-icons/java.svg', category: 'language', roleTag: 'Backend' },
   { name: 'Node.js', icon: '/assets/tech-icons/nodejs.svg', category: 'framework', roleTag: 'APIs' },

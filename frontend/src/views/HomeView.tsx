@@ -1,7 +1,7 @@
 import ArrowIcon from '../components/ArrowIcon';
 import { Link } from 'react-router-dom';
 import ProjectCard from '../components/ProjectCard';
-import { PROJECTS } from '../constants';
+import { FEATURED_PROJECTS } from '../constants';
 
 export default function HomeView() {
   return (
@@ -24,11 +24,11 @@ export default function HomeView() {
 
       <section className="home-projects" aria-labelledby="selected-work-title">
         <div className="container">
-          <div className="project-section-index"><span>PROJETOS EM DESTAQUE</span><span aria-hidden="true" /><span>{String(PROJECTS.length).padStart(2, '0')}</span></div>
+          <div className="project-section-index"><span>PROJETOS EM DESTAQUE</span><span aria-hidden="true" /><span>{String(FEATURED_PROJECTS.length).padStart(2, '0')}</span></div>
           <div className="section-heading">
             <h2 id="selected-work-title">Projetos que<br />geram <em className="editorial-serif">resultado.</em></h2>
           </div>
-          <div className="work-grid layout-grid layout-grid--cards">{PROJECTS.map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}</div>
+          <div className="work-grid layout-grid layout-grid--cards">{FEATURED_PROJECTS.map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}</div>
           <div className="home-projects-action"><Link className="text-link" to="/projetos" data-glass-surface data-magnetic>Ver todos os projetos <span aria-hidden="true"><ArrowIcon /></span></Link></div>
         </div>
       </section>

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom';
 import App from './App';
-import { PROJECTS, SKILLS } from './constants';
+import { FEATURED_PROJECTS, PROJECTS, SKILLS } from './constants';
 
 const routes = [
   { path: '/', headingId: 'home-title', heading: 'Diego' },
@@ -24,6 +24,13 @@ for (const { path, headingId, heading } of routes) {
     assert.ok(html.includes('Navegação principal'));
   });
 }
+
+test('home shows only the featured projects, in order', () => {
+  const html = renderToStaticMarkup(<StaticRouter location="/"><App /></StaticRouter>);
+  const titles = [...html.matchAll(/<h3>(.*?)<\/h3>/g)].map(([, title]) => title);
+  assert.deepEqual(titles, FEATURED_PROJECTS.map(({ title }) => title));
+  assert.equal(titles.length, 2);
+});
 
 test('portfolio references valid local assets and project links', () => {
   assert.equal(new Set(PROJECTS.map(({ id }) => id)).size, PROJECTS.length);
