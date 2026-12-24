@@ -1,10 +1,13 @@
 // Records the project previews from the live sites. Each project with `preview`
-// in src/content/projects.ts gets a WebM, an MP4 and a poster (the first frame),
-// so the still image and the video match exactly.
+// in src/content/projects.ts gets a WebM and an MP4 in two sizes (the small one
+// is what screens below the desktop breakpoint download) and a poster (the
+// first frame), so the still image and the video match exactly.
 // File names carry a content hash, because /assets/* is served as immutable:
 // a new recording gets new names, and src/content/projects.ts is updated to match.
 // Requires Google Chrome and ffmpeg built with libvpx-vp9 and libx264.
 // Usage: npm run previews:record [-- <project id> ...]
+//        npm run previews:record -- --small [<project id> ...]
+//        (only encodes the small videos again, from the published MP4)
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -19,6 +22,10 @@ const contentFile = fileURLToPath(new URL('../src/content/projects.ts', import.m
 // 16 / 9.5, the same ratio as --ratio-card, so nothing is lost to cropping.
 const VIEWPORT = { width: 1440, height: 855 };
 const OUTPUT = { width: 1280, height: 760 };
+// A quarter of the pixels, for screens below the desktop breakpoint.
+const OUTPUT_SMALL = { width: 640, height: 380 };
+// Constant quality (CRF) of each encoder, per size.
+const QUALITY = { full: { vp9: '38', h264: '27' }, small: { vp9: '40', h264: '30' } };
 const POSTER_SMALL_WIDTH = 640;
 const FPS = 30;
 // Long enough for a site's opening animation to finish before the first frame.
@@ -43,7 +50,9 @@ const TOUR = {
   holdEnd: 900,
 };
 
-const requested = new Set(process.argv.slice(2));
+const args = process.argv.slice(2);
+const smallOnly = args.includes('--small');
+const requested = new Set(args.filter(arg => arg !== '--small'));
 const projects = PROJECTS.filter(project => project.preview && (requested.size === 0 || requested.has(project.id)));
 if (projects.length === 0) throw new Error(`No project with a preview matches: ${[...requested].join(', ')}`);
 
@@ -182,13 +191,26 @@ const COLOR = {
   tag: 'range=limited:colorspace=bt709:color_primaries=bt709:color_trc=bt709',
 };
 
+// One WebM and one MP4 from the same input and filter.
+function encodePair(input, filter, quality, webm, mp4) {
+  const common = ['-y', ...input, '-an', '-vf', filter];
+  run('ffmpeg', [...common, '-c:v', 'libvpx-vp9', '-crf', quality.vp9, '-b:v', '0', '-row-mt', '1',
+    '-deadline', 'good', '-cpu-used', '2', webm]);
+  run('ffmpeg', [...common, '-c:v', 'libx264', '-crf', quality.h264, '-preset', 'slow', '-profile:v', 'high',
+    '-movflags', '+faststart', mp4]);
+}
+
 function encodeVideos(list, output) {
-  const input = ['-y', '-f', 'concat', '-safe', '0', '-i', list, '-an',
-    '-vf', `fps=${FPS},scale=${OUTPUT.width}:${OUTPUT.height}:flags=lanczos:${COLOR.convert},format=yuv420p,setparams=${COLOR.tag}`];
-  run('ffmpeg', [...input, '-c:v', 'libvpx-vp9', '-crf', '38', '-b:v', '0', '-row-mt', '1',
-    '-deadline', 'good', '-cpu-used', '2', output.webm]);
-  run('ffmpeg', [...input, '-c:v', 'libx264', '-crf', '27', '-preset', 'slow', '-profile:v', 'high',
-    '-movflags', '+faststart', output.mp4]);
+  const frames = ['-f', 'concat', '-safe', '0', '-i', list];
+  const filter = size => `fps=${FPS},scale=${size.width}:${size.height}:flags=lanczos:${COLOR.convert},format=yuv420p,setparams=${COLOR.tag}`;
+  encodePair(frames, filter(OUTPUT), QUALITY.full, output.webm, output.mp4);
+  encodePair(frames, filter(OUTPUT_SMALL), QUALITY.small, output.webmSmall, output.mp4Small);
+}
+
+// The published MP4 is already BT.709: it only has to shrink.
+function encodeSmallVideos(source, output) {
+  const filter = `scale=${OUTPUT_SMALL.width}:${OUTPUT_SMALL.height}:flags=lanczos,format=yuv420p,setparams=${COLOR.tag}`;
+  encodePair(['-i', source], filter, QUALITY.small, output.webmSmall, output.mp4Small);
 }
 
 // Chrome encodes the WebP posters, so no extra image dependency is needed.
@@ -222,25 +244,25 @@ async function writePosters(browser, firstFrame, output) {
 const shortHash = file => createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
 
 // Moves the encoded files into public/ under hashed names, points
-// src/content/projects.ts at them and deletes the previous recording.
+// src/content/projects.ts at them and deletes the files they replace. Only the
+// keys present in `output` are published; the others stay as they are.
 function publish(preview, output) {
   const folder = path.posix.dirname(preview.poster);
-  const posterHash = shortHash(output.poster);
-  const next = {
-    poster: `${folder}/preview-poster-${posterHash}.webp`,
-    webm: `${folder}/preview-${shortHash(output.webm)}.webm`,
-    mp4: `${folder}/preview-${shortHash(output.mp4)}.mp4`,
+  const name = {
+    poster: file => `preview-poster-${shortHash(file)}.webp`,
+    webm: file => `preview-${shortHash(file)}.webm`,
+    mp4: file => `preview-${shortHash(file)}.mp4`,
+    webmSmall: file => `preview-${OUTPUT_SMALL.width}-${shortHash(file)}.webm`,
+    mp4Small: file => `preview-${OUTPUT_SMALL.width}-${shortHash(file)}.mp4`,
   };
-  const files = [
-    [output.poster, preview.poster, next.poster],
-    [smallVariant(output.poster), smallVariant(preview.poster), smallVariant(next.poster)],
-    [output.webm, preview.webm, next.webm],
-    [output.mp4, preview.mp4, next.mp4],
-  ];
+  const keys = Object.keys(name).filter(key => output[key]);
+  const next = Object.fromEntries(keys.map(key => [key, `${folder}/${name[key](output[key])}`]));
+  const files = keys.map(key => [output[key], preview[key], next[key]]);
+  if (next.poster) files.push([smallVariant(output.poster), smallVariant(preview.poster), smallVariant(next.poster)]);
   for (const [source, , target] of files) copyFileSync(source, publicPath(target));
 
   let content = readFileSync(contentFile, 'utf8');
-  for (const key of ['poster', 'webm', 'mp4']) {
+  for (const key of keys) {
     const quoted = `'${preview[key]}'`;
     if (content.split(quoted).length !== 2) throw new Error(`Expected one ${quoted} in src/content/projects.ts`);
     content = content.replace(quoted, `'${next[key]}'`);
@@ -251,6 +273,21 @@ function publish(preview, output) {
     if (previous !== target && existsSync(publicPath(previous))) rmSync(publicPath(previous));
   }
   return next;
+}
+
+if (smallOnly) {
+  for (const project of projects) {
+    const workDir = mkdtempSync(path.join(tmpdir(), 'portfolio-preview-'));
+    try {
+      const output = { webmSmall: path.join(workDir, 'preview-small.webm'), mp4Small: path.join(workDir, 'preview-small.mp4') };
+      encodeSmallVideos(publicPath(project.preview.mp4), output);
+      const published = publish(project.preview, output);
+      console.log(`${project.preview.mp4} -> ${published.webmSmall}, ${published.mp4Small}`);
+    } finally {
+      rmSync(workDir, { recursive: true, force: true });
+    }
+  }
+  process.exit(0);
 }
 
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -264,11 +301,13 @@ try {
         poster: path.join(workDir, 'poster.webp'),
         webm: path.join(workDir, 'preview.webm'),
         mp4: path.join(workDir, 'preview.mp4'),
+        webmSmall: path.join(workDir, 'preview-small.webm'),
+        mp4Small: path.join(workDir, 'preview-small.mp4'),
       };
       encodeVideos(writeConcatList(workDir, recording), output);
       await writePosters(browser, recording.frames[0], output);
       const published = publish(project.preview, output);
-      console.log(`  ${recording.frames.length} frames -> ${published.webm}, ${published.mp4}, ${published.poster}`);
+      console.log(`  ${recording.frames.length} frames -> ${Object.values(published).join(', ')}`);
     } finally {
       rmSync(workDir, { recursive: true, force: true });
     }

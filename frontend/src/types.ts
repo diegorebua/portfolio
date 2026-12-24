@@ -8,6 +8,9 @@ export interface ProjectPreview {
   poster: string;
   webm: string;
   mp4: string;
+  /** 640px wide copies, for screens below the desktop breakpoint. */
+  webmSmall: string;
+  mp4Small: string;
 }
 
 export type ProjectCategory = 'frontend' | 'backend' | 'fullstack';

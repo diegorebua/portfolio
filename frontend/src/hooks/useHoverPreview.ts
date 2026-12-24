@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { HOVER_QUERY, MOTION_QUERY, matchesQuery, savesData } from '../lib/effects';
+import { DESKTOP_QUERY, HOVER_QUERY, MOTION_QUERY, matchesQuery, savesData } from '../lib/effects';
 import type { ProjectPreview } from '../types';
 
 // Start buffering a little before the card scrolls into view, so the first
@@ -18,9 +18,12 @@ type Options = {
   paused?: boolean;
 };
 
-// WebM where the browser plays it, MP4 elsewhere.
-const pickSource = (video: HTMLVideoElement, preview: ProjectPreview) =>
-  (video.canPlayType('video/webm; codecs="vp9"') !== '' ? preview.webm : preview.mp4);
+// Screens below the desktop breakpoint get the 640px files; WebM where the browser plays it.
+const pickSource = (video: HTMLVideoElement, preview: ProjectPreview) => {
+  const webm = video.canPlayType('video/webm; codecs="vp9"') !== '';
+  if (!matchesQuery(DESKTOP_QUERY)) return webm ? preview.webmSmall : preview.mp4Small;
+  return webm ? preview.webm : preview.mp4;
+};
 
 /**
  * Plays a project recording over its poster. Visitors who prefer reduced motion
@@ -142,7 +145,12 @@ export function useHoverPreview(preview?: ProjectPreview, { autoPlay = false, pa
   // Some machines fail to decode the WebM: carry on with the MP4 instead.
   const onError = useCallback(() => {
     setIsPlaying(false);
-    if (preview) setSource(current => (current === preview.webm ? preview.mp4 : current));
+    if (!preview) return;
+    setSource(current => {
+      if (current === preview.webm) return preview.mp4;
+      if (current === preview.webmSmall) return preview.mp4Small;
+      return current;
+    });
   }, [preview]);
 
   // Reveal the video only once frames are actually playing, so the poster

@@ -6,6 +6,8 @@ export const RICH_EFFECTS_QUERY = '(min-width: 64rem) and (hover: hover) and (po
 // With a real pointer things follow hover; elsewhere they start on touch.
 export const HOVER_QUERY = '(hover: hover) and (pointer: fine)';
 export const MOTION_QUERY = '(prefers-reduced-motion: no-preference)';
+// The desktop breakpoint shared with the stylesheets.
+export const DESKTOP_QUERY = '(min-width: 64rem)';
 
 export function richEffectsQuery(): MediaQueryList {
   return window.matchMedia(RICH_EFFECTS_QUERY);
