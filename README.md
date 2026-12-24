@@ -1,6 +1,6 @@
 # Portfolio
 
-Portfólio estático de Diego Rebuá, feito com React, TypeScript e Vite. O site possui páginas de projetos, experiência, habilidades e contato. O deploy principal usa Cloudflare Workers com assets estáticos.
+Portfólio estático de Diego Rebuá, feito com React, TypeScript e Vite. O site tem quatro páginas (início, projetos, sobre e contato) e uma página por projeto, em português e em inglês (`/en`). O build grava o HTML de cada endereço, e o deploy principal usa Cloudflare Workers com assets estáticos.
 
 ## Requisitos
 
@@ -26,6 +26,30 @@ npm run build
 ```
 
 Os testes verificam as rotas e os arquivos de mídia referenciados pelo portfólio. O CI executa essas verificações, audita secrets e compila a imagem Docker em cada pull request e push para `main`.
+
+## Onde fica cada coisa
+
+| O que | Onde |
+| --- | --- |
+| Endereços, idiomas e redirecionamentos dos endereços antigos | [`frontend/src/routes.ts`](frontend/src/routes.ts) |
+| Textos em português e em inglês | [`frontend/src/i18n/`](frontend/src/i18n/) |
+| Projetos e o conteúdo de suas páginas | [`frontend/src/content/projects.ts`](frontend/src/content/projects.ts) |
+| Título, descrição, imagem de compartilhamento e dados estruturados de cada página | [`frontend/src/seo.ts`](frontend/src/seo.ts) |
+| HTML de cada endereço, páginas 404, `sitemap.xml` e `_redirects` (parte de `npm run build`) | [`frontend/scripts/prerender.ts`](frontend/scripts/prerender.ts) |
+| Cabeçalhos de segurança e de cache | [`frontend/public/_headers`](frontend/public/_headers) na Cloudflare e [`frontend/nginx.conf`](frontend/nginx.conf) no Docker |
+| Abertura do site e transição entre páginas | [`frontend/src/components/LayerCurtain.tsx`](frontend/src/components/LayerCurtain.tsx) e [`frontend/src/hooks/usePageTransition.ts`](frontend/src/hooks/usePageTransition.ts) |
+
+## Imagens e vídeos gerados
+
+Os dois comandos abaixo rodam dentro de `frontend/`, exigem o Google Chrome e gravam arquivos em `frontend/public/`, que são versionados.
+
+```bash
+npm run og:render                 # imagens de compartilhamento (1200 x 630) em public/og/
+npm run previews:record           # regrava os vídeos dos projetos a partir dos sites no ar
+npm run previews:record -- --small  # refaz só os vídeos pequenos, a partir do MP4 publicado
+```
+
+`previews:record` também exige o ffmpeg com `libvpx-vp9` e `libx264`. Rode `og:render` de novo quando mudar um título, um projeto ou a imagem de um projeto.
 
 ## Regressão visual
 
