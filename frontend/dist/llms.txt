@@ -2,20 +2,30 @@
 
 > Portfólio de Diego Rebuá, desenvolvedor full stack em São Paulo. Desenvolve sites, sistemas e experiências digitais que unem funcionalidade, estética e resultado.
 
+O site está em português, nos endereços abaixo, e em inglês a partir de https://diegorebua.com/en.
+
 ## Páginas
 
 - [Início](https://diegorebua.com/): apresentação e projetos em destaque.
-- [Sobre](https://diegorebua.com/sobre): trabalho entre produto, interface e infraestrutura.
-- [Atuação](https://diegorebua.com/atuacao): como desenha, constrói e coloca sistemas no ar.
 - [Projetos](https://diegorebua.com/projetos): seleção de produtos construídos, do conceito à entrega.
-- [Trajetória](https://diegorebua.com/trajetoria): experiência profissional.
+- [Sobre](https://diegorebua.com/sobre): trabalho entre produto, interface e infraestrutura.
+- [Atuação](https://diegorebua.com/sobre#atuacao): como desenha, constrói e coloca sistemas no ar.
+- [Trajetória](https://diegorebua.com/sobre#trajetoria): experiência profissional.
 - [Contato](https://diegorebua.com/contato): canais para projetos e oportunidades.
 
 ## Projetos
 
-- [Site Institucional Dra. Milena Takenaka](https://dramilenatakenaka.com): site institucional para consultório odontológico, com Vue 3, TypeScript e Docker.
-- [Nozzle Lab](https://nozzle-qmu.pages.dev): plataforma de gestão para negócios de impressão 3D, com React, NestJS, TypeScript, PostgreSQL e Prisma.
-- [IX JOUNISO](https://ix-jouniso.diegorebua.workers.dev): site de divulgação da Jornada Odontológica da Universidade de Sorocaba, com React, GSAP e WebGL.
+- [Nozzle Lab](https://diegorebua.com/projetos/nozzle-lab): plataforma de gestão para negócios de impressão 3D, com React, NestJS, TypeScript, PostgreSQL e Prisma. Site: https://nozzle-qmu.pages.dev
+- [Dra. Milena Takenaka](https://diegorebua.com/projetos/dra-milena-takenaka): site institucional para consultório odontológico, com Vue 3, TypeScript e Docker. Site: https://dramilenatakenaka.com
+- [IX JOUNISO](https://diegorebua.com/projetos/ix-jouniso): site de divulgação da Jornada Odontológica da Universidade de Sorocaba, com React, GSAP e WebGL. Site: https://ix-jouniso.diegorebua.workers.dev
+- [Rancho Caçador](https://diegorebua.com/projetos/rancho-cacador): site 3D de um produtor de ovos caipira em Taquarivaí-SP, com pedido pelo WhatsApp, feito com React, TypeScript, Three.js e GSAP. Site: https://rancho-cacador.diegorebua.workers.dev
+
+## English
+
+- [Home](https://diegorebua.com/en)
+- [Projects](https://diegorebua.com/en/projects)
+- [About](https://diegorebua.com/en/about)
+- [Contact](https://diegorebua.com/en/contact)
 
 ## Links
 

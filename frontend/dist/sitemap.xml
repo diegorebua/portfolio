@@ -1,9 +1,99 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://diegorebua.com/</loc></url>
-  <url><loc>https://diegorebua.com/sobre</loc></url>
-  <url><loc>https://diegorebua.com/atuacao</loc></url>
-  <url><loc>https://diegorebua.com/projetos</loc></url>
-  <url><loc>https://diegorebua.com/trajetoria</loc></url>
-  <url><loc>https://diegorebua.com/contato</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://diegorebua.com/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/projetos</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/projetos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en/projects"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/projetos"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/sobre</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/sobre"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/sobre"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/contato</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/contato"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/contato"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/projetos/nozzle-lab</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/projetos/nozzle-lab"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en/projects/nozzle-lab"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/projetos/nozzle-lab"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/projetos/dra-milena-takenaka</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/projetos/dra-milena-takenaka"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en/projects/dra-milena-takenaka"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/projetos/dra-milena-takenaka"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/projetos/ix-jouniso</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/projetos/ix-jouniso"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en/projects/ix-jouniso"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/projetos/ix-jouniso"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/projetos/rancho-cacador</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/projetos/rancho-cacador"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en/projects/rancho-cacador"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/projetos/rancho-cacador"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/en</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/en/projects</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/projetos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en/projects"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/projetos"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/en/about</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/sobre"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/sobre"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/en/contact</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/contato"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/contato"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/en/projects/nozzle-lab</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/projetos/nozzle-lab"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en/projects/nozzle-lab"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/projetos/nozzle-lab"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/en/projects/dra-milena-takenaka</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/projetos/dra-milena-takenaka"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en/projects/dra-milena-takenaka"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/projetos/dra-milena-takenaka"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/en/projects/ix-jouniso</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/projetos/ix-jouniso"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en/projects/ix-jouniso"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/projetos/ix-jouniso"/>
+  </url>
+  <url>
+    <loc>https://diegorebua.com/en/projects/rancho-cacador</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://diegorebua.com/projetos/rancho-cacador"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://diegorebua.com/en/projects/rancho-cacador"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://diegorebua.com/projetos/rancho-cacador"/>
+  </url>
 </urlset>

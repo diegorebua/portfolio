@@ -1,0 +1,8 @@
+/about /sobre 301
+/atuacao /sobre#atuacao 301
+/stack /sobre#atuacao 301
+/skills /sobre#atuacao 301
+/trajetoria /sobre#trajetoria 301
+/experience /sobre#trajetoria 301
+/projects /projetos 301
+/contact /contato 301
