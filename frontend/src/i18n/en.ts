@@ -50,9 +50,6 @@ export const en: Dictionary = {
     title: { lines: ['Projects that'], prefix: 'deliver ', emphasis: 'results.' },
     all: 'View all projects',
   },
-  layers: {
-    names: ['VISUAL', 'DATA', 'DELIVERY'],
-  },
   capabilities: [
     {
       id: 'interface',

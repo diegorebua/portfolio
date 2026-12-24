@@ -91,6 +91,14 @@ test('no page renders a style attribute, which the Content-Security-Policy refus
   }
 });
 
+test('the first page arrives with nothing over it', () => {
+  for (const path of [...allPagePaths(), '/404', '/en/404']) {
+    const html = renderPage(path);
+    assert.ok(html.includes('<div class="site-shell" data-first-page="true">'), `No entrance in ${path}`);
+    assert.ok(html.includes('<div class="curtain" data-phase="idle"'), `Curtain closed in ${path}`);
+  }
+});
+
 test('every page has its own title, description and share image', () => {
   const pages = allPagePaths().map(path => ({ path, meta: getPageMeta(path) }));
   assert.equal(new Set(pages.map(({ meta }) => meta.title)).size, pages.length, 'Repeated title');

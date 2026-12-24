@@ -46,18 +46,18 @@ export default function App() {
 
   useSmoothScroll();
   // The page on screen. It trails the address for the moment the curtain takes to cover it.
-  const shown = usePageTransition(curtainRef, destinationName);
+  const { location: shown, first } = usePageTransition(curtainRef, destinationName);
   const t = DICTIONARIES[localeOf(shown.pathname)];
 
   useEffect(() => {
     applyPageMeta(getPageMeta(shown.pathname));
   }, [shown.pathname]);
 
-  useScrollReveal(shellRef, shown.pathname);
+  useScrollReveal(shellRef, shown.pathname, first);
   useGlassInteractions(shellRef, shown.pathname);
 
   return (
-    <div ref={shellRef} className="site-shell">
+    <div ref={shellRef} className="site-shell" data-first-page={first || undefined}>
       <a className="skip-link" href="#main-content">{t.nav.skip}</a>
       <LiquidBackdrop />
       <div className="film-grain" aria-hidden="true" />
@@ -79,7 +79,7 @@ export default function App() {
           <Route path="*" element={<NotFoundView />} />
         </Route>
       </Routes>
-      <LayerCurtain ref={curtainRef} names={t.layers.names} />
+      <LayerCurtain ref={curtainRef} />
     </div>
   );
 }

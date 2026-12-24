@@ -62,28 +62,47 @@ function cameBack(): boolean {
 
 const samePage = (a: Location, b: Location) => normalizePath(a.pathname) === normalizePath(b.pathname);
 
+export interface PageOnScreen {
+  /** The address to render. */
+  location: Location;
+  /** True until the first navigation: this page arrived painted, with the document. */
+  first: boolean;
+}
+
 /**
  * Keeps the page on screen until the curtain covers it, then swaps it for the
- * new one and uncovers. Returns the location to render. It also takes over what
+ * new one and uncovers. Returns the page to render. It also takes over what
  * the browser does between documents: back and forward return to where the page
  * was, a "#section" scrolls to it and everything else starts at the top.
  */
 export default function usePageTransition(
   curtain: RefObject<CurtainHandle | null>,
   labelFor: (pathname: string) => string,
-): Location {
+): PageOnScreen {
   const location = useLocation();
   const navigationType = useNavigationType();
-  const [shown, setShown] = useState(location);
+  const [page, setPage] = useState<PageOnScreen>({ location, first: true });
+  const shown = page.location;
   const arrivedBy = useRef<NavigationType>(navigationType);
   const previous = useRef<Location | null>(null);
   const covering = useRef(false);
 
+  // Between pages the site puts each one where it belongs. Between documents the
+  // browser does it, before the first paint, so a reload never shows the top first.
   useEffect(() => {
-    const before = window.history.scrollRestoration;
-    window.history.scrollRestoration = 'manual';
+    const takeOver = () => {
+      window.history.scrollRestoration = 'manual';
+    };
+    const handBack = () => {
+      window.history.scrollRestoration = 'auto';
+    };
+    takeOver();
+    window.addEventListener('pageshow', takeOver);
+    window.addEventListener('pagehide', handBack);
     return () => {
-      window.history.scrollRestoration = before;
+      window.removeEventListener('pageshow', takeOver);
+      window.removeEventListener('pagehide', handBack);
+      handBack();
     };
   }, []);
 
@@ -107,7 +126,7 @@ export default function usePageTransition(
     rememberPosition(shown);
     // Only the "#section" changed: nothing to cover.
     if (samePage(location, shown)) {
-      setShown(location);
+      setPage(current => ({ ...current, location }));
       return undefined;
     }
     let cancelled = false;
@@ -116,7 +135,7 @@ export default function usePageTransition(
     void covered.then(() => {
       if (cancelled) return;
       covering.current = false;
-      setShown(location);
+      setPage({ location, first: false });
     });
     return () => {
       cancelled = true;
@@ -151,5 +170,5 @@ export default function usePageTransition(
     curtain.current?.reveal();
   }, [shown, curtain]);
 
-  return shown;
+  return page;
 }

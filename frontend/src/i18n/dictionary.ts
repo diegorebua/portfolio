@@ -44,10 +44,6 @@ export interface Dictionary {
   };
   hero: { tagline: string; status: string; scroll: string };
   featured: { index: string; title: Heading; all: string };
-  layers: {
-    /** One word per plate, shown under the mark in the opening. */
-    names: [string, string, string];
-  };
   capabilities: CapabilityGroup[];
   projects: {
     eyebrow: string;

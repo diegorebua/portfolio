@@ -1,6 +1,6 @@
-// The opening and the page transitions cover the screen for a moment. They say
-// here when it will be clear again, on the performance.now() clock, so the
-// entrance animations of the page underneath start as it comes into view.
+// The page transition covers the screen for a moment. It says here when it will
+// be clear again, on the performance.now() clock, so the entrance animations of
+// the page underneath start as it comes into view.
 let clearAt = 0;
 
 export function holdEntrancesUntil(time: number) {

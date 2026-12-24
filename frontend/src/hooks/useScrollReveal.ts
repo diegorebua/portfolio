@@ -9,7 +9,13 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, route: string) {
+/**
+ * Entrances of the page and of what scrolls into view. The first page of a visit
+ * arrives already painted, and hiding it to bring it back would blink: whatever
+ * is on screen by then stays, and the stylesheet plays its entrance ("Arrival"
+ * in src/index.css).
+ */
+export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, route: string, firstPage: boolean) {
   useEffect(() => {
     const container = root.current;
     if (!container) return;
@@ -22,9 +28,11 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
     const rich = richEffectsQuery().matches;
     const hiddenMask = rich ? { clipPath: 'inset(0 0 100% 0)' } : {};
     const shownMask = rich ? { clipPath: 'inset(0 0 0% 0)' } : {};
-    // The opening and the page transitions cover the screen for a moment: the
-    // entrance of what is already in view waits for them to clear.
+    // The page transition covers the screen for a moment: the entrance of what
+    // is already in view waits for it to clear.
     const hold = entranceDelay();
+    const alreadyPainted = (element: HTMLElement) =>
+      firstPage && element.getBoundingClientRect().top < window.innerHeight;
 
     const ctx = gsap.context(() => {
       const main = container.querySelector<HTMLElement>('main');
@@ -32,6 +40,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
       // Plays once the element scrolls into view. Elements already in view when
       // the page arrives also wait for the screen to be clear.
       const revealOnScroll = (target: HTMLElement, from: gsap.TweenVars, to: gsap.TweenVars, start: string) => {
+        if (alreadyPainted(target)) return;
         const tween = gsap.fromTo(target, from, { ...to, paused: true });
         ScrollTrigger.create({
           trigger: target,
@@ -45,7 +54,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
       };
 
       // 1. Subtle fluid route entrance
-      if (main) {
+      if (main && !firstPage) {
         gsap.fromTo(
           main,
           { opacity: 0, y: 14 },
@@ -55,9 +64,9 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
 
       // 2. Hero choreographed entrance + scroll-linked parallax
       const hero = container.querySelector<HTMLElement>('.home-hero');
-      if (hero) {
+      const portrait = hero?.querySelector<HTMLElement>('.hero-portrait');
+      if (hero && !firstPage) {
         const heroTl = gsap.timeline({ delay: hold, defaults: { ease: 'power4.out' } });
-        const portrait = hero.querySelector<HTMLElement>('.hero-portrait');
         const titleSpans = hero.querySelectorAll<HTMLElement>('.hero-title > span');
         const detail = hero.querySelector<HTMLElement>('.hero-detail');
         const footline = hero.querySelector<HTMLElement>('.hero-footline');
@@ -101,9 +110,10 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
             0.55,
           );
         }
-
+      }
+      if (hero && rich) {
         // Scroll-linked parallax on the Hero portrait and typography
-        if (rich && portrait) {
+        if (portrait) {
           gsap.to(portrait, {
             yPercent: -6,
             ease: 'none',
@@ -116,7 +126,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
           });
         }
         const heroCopy = hero.querySelector<HTMLElement>('.hero-copy');
-        if (rich && heroCopy) {
+        if (heroCopy) {
           gsap.to(heroCopy, {
             y: -36,
             opacity: 0.45,
@@ -139,7 +149,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
       );
       for (const heading of maskedHeadings) {
         const isAboveFold = Boolean(heading.closest('.page-heading'));
-        if (!rich && !isAboveFold) continue;
+        if (isAboveFold ? firstPage : !rich) continue;
         const from = { opacity: 0, y: 34, ...hiddenMask };
         const to = {
           opacity: 1,
@@ -199,7 +209,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
             '.case-row',
             '.case-shot',
             '.case-actions',
-            '.notfound-body',
+            '.notfound-actions',
             '.footer-bottom',
           ].join(', '),
         ),
@@ -207,7 +217,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
 
       for (const block of revealBlocks) {
         const isPageIntro = Boolean(block.closest('.page-heading'));
-        if (!rich && !isPageIntro) continue;
+        if (isPageIntro ? firstPage : !rich) continue;
         const from = { opacity: 0, y: 26 };
         const to = { opacity: 1, y: 0, duration: 0.78, ease: 'power3.out', clearProps: 'transform,opacity' };
         if (isPageIntro) gsap.fromTo(block, from, { ...to, delay: hold + 0.18 });
@@ -221,7 +231,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
       const target = event.target;
       if (!(target instanceof HTMLElement) || target.matches('.skip-link')) return;
       const animatedAncestor = target.closest<HTMLElement>(
-        '.work-card, .contact-panel, .contact-social-card, .experience-item, .capability-panel, .page-jump, .case-facts, .case-row, .case-actions, .notfound-body',
+        '.work-card, .contact-panel, .contact-social-card, .experience-item, .capability-panel, .page-jump, .case-facts, .case-row, .case-actions, .notfound-actions',
       );
       gsap.set([target, ...(animatedAncestor ? [animatedAncestor] : [])], {
         opacity: 1,
@@ -235,5 +245,5 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
       container.removeEventListener('focusin', handleFocus);
       ctx.revert();
     };
-  }, [root, route]);
+  }, [root, route, firstPage]);
 }

@@ -889,31 +889,8 @@ main:focus { outline: none; }
   background: linear-gradient(145deg, rgba(64, 72, 86, 0.72) 0%, rgba(16, 18, 24, 0.68) 100%);
 }
 
-/* The mark of the site: three glass plates in a pile, drawn with CSS alone.
-   --plate-step is the distance between plates, as a share of a plate's height. */
-.layer-stack {
-  --stack-width: 4.5rem;
-  --plate-step: 37%;
-  position: relative; display: block; flex: none;
-  width: var(--stack-width);
-  aspect-ratio: 1 / 0.9;
-}
-.layer-plate {
-  --i: 0;
-  position: absolute; top: -2%; left: 7%;
-  width: 86%; aspect-ratio: 16 / 10;
-  border: 1px solid rgba(235, 241, 248, 0.62);
-  border-radius: 10% / 16%;
-  background: linear-gradient(135deg, rgba(64, 70, 82, 0.95) 0%, rgba(21, 24, 30, 0.95) 100%);
-  transform: translateY(calc(var(--i) * var(--plate-step))) rotateX(60deg) rotateZ(45deg);
-}
-.layer-plate:nth-child(1) { z-index: 3; }
-.layer-plate:nth-child(2) { --i: 1; z-index: 2; border-color: rgba(235, 241, 248, 0.46); }
-.layer-plate:nth-child(3) { --i: 2; z-index: 1; border-color: rgba(235, 241, 248, 0.32); }
-
-/* Three dark glass plates over the whole screen: they open the site and slide
-   across it between pages. The script only moves them; they rest covering the
-   screen, hidden, so the first page is covered before any script runs. */
+/* Three dark panels that slide across the screen between pages (LayerCurtain.tsx).
+   While idle they are parked out of sight. */
 .curtain {
   position: fixed; inset: 0; z-index: 150;
   overflow: hidden;
@@ -935,35 +912,6 @@ main:focus { outline: none; }
     radial-gradient(60rem 36rem at 82% 0%, rgba(210, 218, 228, 0.1), transparent 62%),
     #0A0A0B;
 }
-/* If the script never arrives the opening leaves by itself.
-   Keep the delay in sync with OPENING_FAILSAFE_MS (LayerCurtain.tsx). */
-.curtain[data-phase="opening"] .curtain-panel { animation: curtain-failsafe 700ms cubic-bezier(0.77, 0, 0.175, 1) 4s forwards; }
-@keyframes curtain-failsafe { to { transform: translateY(-101%); } }
-.curtain-opening {
-  position: absolute; inset: 0;
-  display: grid; place-content: center; justify-items: center; gap: clamp(1.5rem, 4vh, 2.5rem);
-}
-.curtain-opening .layer-stack { --stack-width: clamp(6rem, 15vw, 8.5rem); }
-.curtain-opening .layer-plate {
-  border-width: 1.5px; border-color: rgba(244, 247, 251, 0.92);
-  background: linear-gradient(135deg, rgba(98, 106, 122, 0.96) 0%, rgba(24, 27, 34, 0.96) 100%);
-  animation: plate-drop 720ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(80ms + (2 - var(--i)) * 130ms);
-}
-.curtain-opening .layer-plate:nth-child(2) { border-color: rgba(244, 247, 251, 0.7); }
-.curtain-opening .layer-plate:nth-child(3) { border-color: rgba(244, 247, 251, 0.5); }
-@keyframes plate-drop { from { opacity: 0; translate: 0 -70%; } }
-.curtain-names {
-  display: flex; gap: clamp(1rem, 4vw, 2rem);
-  margin: 0; padding: 0; list-style: none;
-  color: #C5C9CF;
-  font-family: 'JetBrains Mono', monospace; font-size: var(--type-label); letter-spacing: 0.1em;
-}
-.curtain-names li { display: flex; gap: 0.5rem; animation: curtain-name 520ms ease both; }
-.curtain-names li:nth-child(1) { animation-delay: 340ms; }
-.curtain-names li:nth-child(2) { animation-delay: 470ms; }
-.curtain-names li:nth-child(3) { animation-delay: 600ms; }
-.curtain-names span { color: #7A828E; }
-@keyframes curtain-name { from { opacity: 0; transform: translateY(6px); } }
 .curtain-label {
   position: absolute; left: max(var(--gutter-left), calc((100% - var(--content-width)) / 2)); bottom: clamp(1.5rem, 5vh, 3.5rem);
   margin: 0;
@@ -971,10 +919,23 @@ main:focus { outline: none; }
   font-family: var(--font-display);
   font-size: clamp(2.25rem, 7vw, 6rem); font-weight: 600; letter-spacing: calc(-0.075em * var(--display-tight)); line-height: 1;
 }
-/* Without scripts nothing would lift the opening, so it is not shown at all. */
-@media (scripting: none) {
-  .curtain { display: none; }
+
+/* Arrival: the entrance of the first page of a visit. It is part of the document, so it
+   plays as soon as the page is painted, without waiting for a script. Nothing starts
+   invisible: the page can be read from the first frame, and browsers only count content
+   as loaded once it shows. The next pages come in with the transition (useScrollReveal.ts). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-first-page] .hero-portrait { animation: arrive-portrait 1.35s cubic-bezier(0.165, 0.84, 0.44, 1) backwards; }
+  [data-first-page] :is(.hero-title > span, .hero-detail, .hero-footline, .page-heading > *) { animation: arrive 1s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+  [data-first-page] .hero-title > span { --arrive-from: 22%; }
+  [data-first-page] .hero-title > span + span { animation-delay: 0.06s; }
+  [data-first-page] .hero-detail { animation-delay: 0.12s; }
+  [data-first-page] .hero-footline { animation-delay: 0.18s; }
+  [data-first-page] .page-heading > h1 { --arrive-from: 2.1rem; }
+  [data-first-page] .page-heading > :not(h1) { animation-delay: 0.06s; }
 }
+@keyframes arrive { from { opacity: 0.2; transform: translateY(var(--arrive-from, 1.4rem)); } }
+@keyframes arrive-portrait { from { opacity: 0.4; scale: 1.07; } }
 
 /* Project page */
 .case-player { margin-bottom: clamp(1.25rem, 2.5vw, 2rem); border-radius: var(--radius-glass-lg); }
@@ -1034,9 +995,7 @@ main:focus { outline: none; }
 }
 
 /* The page that answers addresses the site does not have */
-.notfound-body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2.5rem; }
 .notfound-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; }
-.notfound-stack { --stack-width: clamp(7rem, 20vw, 12rem); }
 
 /* Footer */
 .site-footer {
@@ -1061,7 +1020,7 @@ main:focus { outline: none; }
   .overlay-menu, .overlay-menu-link { transition-delay: 0s !important; }
   .work-visual img, .about-portrait-frame img { scale: 1; }
   .liquid-cursor { display: none; }
-  /* No opening and no plates across the screen: pages simply change. */
+  /* Nothing slides across the screen: pages simply change. */
   .curtain { display: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
