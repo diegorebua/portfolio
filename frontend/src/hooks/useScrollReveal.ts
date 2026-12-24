@@ -163,22 +163,22 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
         else revealOnScroll(heading, from, to, 'top 90%');
       }
 
-      // 4. Internal image parallax inside project frames and portrait
-      const parallaxImages = rich
-        ? Array.from(container.querySelectorAll<HTMLElement>('.work-visual img, .about-portrait-frame img'))
-        : [];
-      for (const image of parallaxImages) {
-        const frame = image.closest<HTMLElement>('.work-visual, .about-portrait-frame');
-        if (!frame) continue;
+      // 4. Parallax of the portrait inside its frame. The project pictures stay put: they
+      // fill their frames exactly and must line up with the recording that covers them.
+      const frame = container.querySelector<HTMLElement>('.about-portrait-frame');
+      const picture = frame?.querySelector<HTMLElement>('img');
+      if (rich && frame && picture) {
+        // Already on screen, it moves with the scroll from where it was painted, not before.
+        const inPlace = alreadyPainted(frame) && frame.getBoundingClientRect().bottom > 0;
         gsap.fromTo(
-          image,
-          { yPercent: -5 },
+          picture,
+          { yPercent: inPlace ? 0 : -5 },
           {
             yPercent: 5,
             ease: 'none',
             scrollTrigger: {
               trigger: frame,
-              start: 'top bottom',
+              start: inPlace ? window.scrollY : 'top bottom',
               end: 'bottom top',
               scrub: 0.6,
             },
