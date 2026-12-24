@@ -1,65 +1,46 @@
 import ArrowIcon from './ArrowIcon';
 import { Link, useLocation } from 'react-router-dom';
+import { SOCIAL_LINKS } from '../constants';
+import { getProjectBySlug } from '../content/projects';
+import { useIsClient } from '../hooks/useIsClient';
+import { DICTIONARIES } from '../i18n';
+import type { FooterPrompt } from '../i18n/dictionary';
+import { PATHS, matchRoute, projectPath, type PageKey } from '../routes';
 
-type FooterPrompt = {
-  eyebrow: string;
-  lineOne: string;
-  lineTwoPrefix?: string;
-  emphasis: string;
-  to: string;
+// The footer invites to the next page of the visit, ending back at the start.
+const NEXT_PAGE: Record<PageKey | 'notFound', PageKey> = {
+  home: 'projects',
+  projects: 'about',
+  about: 'contact',
+  contact: 'home',
+  notFound: 'home',
 };
 
-const footerByRoute: Record<string, FooterPrompt> = {
-  '/': {
-    eyebrow: 'PRÓXIMO · 01 / PROJETOS',
-    lineOne: 'Explore os projetos',
-    emphasis: 'em detalhe',
-    to: '/projetos',
-  },
-  '/projetos': {
-    eyebrow: 'PRÓXIMO · 02 / SOBRE',
-    lineOne: 'Conheça quem está',
-    emphasis: 'por trás disso',
-    to: '/sobre',
-  },
-  '/sobre': {
-    eyebrow: 'PRÓXIMO · 03 / ATUAÇÃO',
-    lineOne: 'Veja onde gero',
-    lineTwoPrefix: 'mais ',
-    emphasis: 'impacto',
-    to: '/atuacao',
-  },
-  '/atuacao': {
-    eyebrow: 'PRÓXIMO · 04 / TRAJETÓRIA',
-    lineOne: 'Onde tudo isso virou',
-    emphasis: 'experiência real',
-    to: '/trajetoria',
-  },
-  '/trajetoria': {
-    eyebrow: 'PRÓXIMO · 05 / CONTATO',
-    lineOne: 'Vamos criar algo',
-    lineTwoPrefix: 'que faça ',
-    emphasis: 'sentido',
-    to: '/contato',
-  },
-  '/contato': {
-    eyebrow: 'VOLTAR AO INÍCIO · 00',
-    lineOne: 'Rever o portfólio',
-    emphasis: 'do começo',
-    to: '/',
-  },
-};
+const position = (value: number) => String(value).padStart(2, '0');
 
 export default function Footer() {
   const { pathname } = useLocation();
-  const prompt = footerByRoute[pathname] ?? footerByRoute['/'];
+  // The year comes from the visitor's clock, so the HTML written at build time
+  // leaves it out instead of going stale every January.
+  const isClient = useIsClient();
+  const match = matchRoute(pathname);
+  const { locale } = match;
+  const t = DICTIONARIES[locale];
+  const found = match.key === 'project' && match.slug ? getProjectBySlug(locale, match.slug) : undefined;
+  const page = match.key === 'project' ? 'notFound' : match.key;
+
+  // A project page leads to the next project instead.
+  const prompt: FooterPrompt = found
+    ? { eyebrow: t.project.next(position(((found.index + 1) % found.total) + 1), position(found.total)), lineOne: found.next.name, emphasis: found.next.tagline }
+    : t.footer.prompts[page];
+  const to = found ? projectPath(locale, found.next.slug) : PATHS[locale][NEXT_PAGE[page]];
 
   return (
     <footer className="site-footer">
       <div className="container footer-main">
         <div>
           <p className="eyebrow">{prompt.eyebrow}</p>
-          <Link className="footer-title" to={prompt.to}>
+          <Link className="footer-title" to={to}>
             {prompt.lineOne}
             <br />
             {prompt.lineTwoPrefix}
@@ -69,12 +50,12 @@ export default function Footer() {
         </div>
       </div>
       <div className="container footer-bottom layout-cluster">
-        <span>© {new Date().getFullYear()} Diego Rebuá</span>
-        <span className="footer-credit">Desenvolvido com atenção aos detalhes.</span>
+        <span>© {isClient ? `${new Date().getFullYear()} ` : ''}Diego Rebuá</span>
+        <span className="footer-credit">{t.footer.credit}</span>
         <div className="footer-socials">
-          <a href="https://github.com/diegorebua" target="_blank" rel="noopener noreferrer">GitHub <ArrowIcon /></a>
-          <a href="https://www.linkedin.com/in/diegorebu%C3%A1/" target="_blank" rel="noopener noreferrer">LinkedIn <ArrowIcon /></a>
-          <a href="https://www.instagram.com/diegorebua/" target="_blank" rel="noopener noreferrer">Instagram <ArrowIcon /></a>
+          <a href={SOCIAL_LINKS.github} target="_blank" rel="noopener noreferrer">GitHub <ArrowIcon /></a>
+          <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <ArrowIcon /></a>
+          <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer">Instagram <ArrowIcon /></a>
         </div>
       </div>
     </footer>

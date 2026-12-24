@@ -1,13 +1,28 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
+import { StrictMode } from 'react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
+import { LEGACY_REDIRECTS, matchRoute, normalizePath, routeId } from './routes';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
+const container = document.getElementById('root');
+if (!container) throw new Error('The page has no #root element to render into.');
+
+// Addresses from before the three-item menu. The host already redirects them;
+// this covers servers that do not read the _redirects file.
+const legacy = LEGACY_REDIRECTS.find(({ from }) => from === normalizePath(window.location.pathname));
+if (legacy) window.history.replaceState(window.history.state, '', legacy.to);
+
+const app = (
+  <StrictMode>
     <BrowserRouter>
       <App />
     </BrowserRouter>
-  </React.StrictMode>
+  </StrictMode>
 );
+
+// The build writes the HTML of each address and says which one it is. When it
+// matches the address being opened, React takes over that HTML as it is.
+const prerendered = container.dataset.route === routeId(matchRoute(window.location.pathname)) && container.hasChildNodes();
+if (prerendered) hydrateRoot(container, app);
+else createRoot(container).render(app);

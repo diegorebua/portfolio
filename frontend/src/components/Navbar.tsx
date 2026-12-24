@@ -1,25 +1,36 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
+import { useIsClient } from '../hooks/useIsClient';
+import { DICTIONARIES } from '../i18n';
+import { prefersReducedMotion } from '../lib/effects';
+import { PATHS, matchRoute, pathFor, type PageKey } from '../routes';
+import type { Locale } from '../types';
 
-const links = [
-  { label: 'Início', to: '/' },
-  { label: 'Projetos', to: '/projetos' },
-  { label: 'Sobre', to: '/sobre' },
-  { label: 'Atuação', to: '/atuacao' },
-  { label: 'Trajetória', to: '/trajetoria' },
-];
-const navigationLinks = [...links, { label: 'Contato', to: '/contato' }];
+// Three destinations, as the award-winning portfolios keep it. The mark leads home.
+const DOCK_PAGES: PageKey[] = ['projects', 'about', 'contact'];
+const MENU_PAGES: PageKey[] = ['home', ...DOCK_PAGES];
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const isClient = useIsClient();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const dockLinksRef = useRef<HTMLDivElement>(null);
   const lensRef = useRef<HTMLSpanElement>(null);
-  const linkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
+  const linkRefs = useRef<Map<PageKey, HTMLAnchorElement>>(new Map());
   const { pathname } = useLocation();
+
+  const match = matchRoute(pathname);
+  const { locale } = match;
+  const t = DICTIONARIES[locale].nav;
+  const paths = PATHS[locale];
+  // A project page belongs to the projects item; a missing page to none.
+  const activePage: PageKey | undefined = match.key === 'project' ? 'projects' : match.key === 'notFound' ? undefined : match.key;
+  const otherLocale: Locale = locale === 'pt' ? 'en' : 'pt';
+  const otherPath = pathFor(match, otherLocale);
+  const otherLang = DICTIONARIES[otherLocale].htmlLang;
 
   const moveLensTo = useCallback((target: HTMLAnchorElement | null, immediate = false) => {
     const track = dockLinksRef.current;
@@ -32,9 +43,8 @@ export default function Navbar() {
 
     const x = targetRect.left - trackRect.left;
     const width = targetRect.width;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (immediate || reduced) {
+    if (immediate || prefersReducedMotion()) {
       gsap.set(lens, { x, width, opacity: 1 });
     } else {
       gsap.to(lens, {
@@ -48,10 +58,15 @@ export default function Navbar() {
     }
   }, []);
 
+  // The lens rests on the current page. The home has no item, so it fades out there.
   const syncActiveLens = useCallback((immediate = false) => {
-    const activeEl = linkRefs.current.get(pathname) ?? linkRefs.current.get('/') ?? null;
-    moveLensTo(activeEl, immediate);
-  }, [moveLensTo, pathname]);
+    const activeEl = activePage ? linkRefs.current.get(activePage) ?? null : null;
+    if (activeEl) {
+      moveLensTo(activeEl, immediate);
+    } else if (lensRef.current) {
+      gsap.to(lensRef.current, { opacity: 0, duration: immediate || prefersReducedMotion() ? 0 : 0.3, overwrite: 'auto' });
+    }
+  }, [activePage, moveLensTo]);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => syncActiveLens(false));
@@ -78,7 +93,7 @@ export default function Navbar() {
     document.documentElement.dataset.menuOpen = 'true';
 
     // The portal escapes the header's backdrop-filter containing block.
-    const background = Array.from(document.querySelectorAll<HTMLElement>('.site-header, main, .site-footer'));
+    const background = Array.from(document.querySelectorAll<HTMLElement>('.skip-link, .site-header, main, .site-footer'));
     const previousInert = background.map(element => element.inert);
     background.forEach(element => { element.inert = true; });
     const scrollY = window.scrollY;
@@ -115,33 +130,44 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
+  const brand = (
+    <>
+      <span className="brand-wordmark">DR</span>
+      <span className="sr-only">, {t.brand}</span>
+    </>
+  );
+  const languageText = (
+    <>
+      <span aria-hidden="true">{t.switchCode}</span>
+      <span className="sr-only" lang={otherLang}>{t.switchLabel}</span>
+    </>
+  );
+
   return (
     <>
-      <header className={`site-header${pathname === '/' ? ' is-home' : ''}`}>
+      <header className={`site-header${match.key === 'home' ? ' is-home' : ''}`}>
         <div className="container nav-inner">
           <Link
             className="brand glass-island"
-            to="/"
-            aria-label="Diego Rebuá, início"
+            to={paths.home}
             data-glass-surface
             data-magnetic
             data-magnetic-strength="0.25"
           >
-            <span className="brand-wordmark" aria-hidden="true">DR</span>
+            {brand}
           </Link>
 
           <nav
             className="nav-dock"
-            aria-label="Links de seções"
+            aria-label={t.sections}
             data-glass-surface
           >
             <Link
               className="nav-dock-brand"
-              to="/"
-              aria-label="Diego Rebuá, início"
+              to={paths.home}
               onMouseEnter={() => syncActiveLens(false)}
             >
-              <span className="brand-wordmark" aria-hidden="true">DR</span>
+              {brand}
             </Link>
             <span className="nav-dock-divider" aria-hidden="true" />
             <div
@@ -150,26 +176,33 @@ export default function Navbar() {
               onMouseLeave={() => syncActiveLens(false)}
             >
               <span ref={lensRef} className="nav-dock-lens" aria-hidden="true" />
-              {navigationLinks.map(link => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  end={link.to === '/'}
+              {DOCK_PAGES.map(page => (
+                <Link
+                  key={page}
+                  to={paths[page]}
                   ref={el => {
-                    if (el) linkRefs.current.set(link.to, el);
-                    else linkRefs.current.delete(link.to);
+                    if (el) linkRefs.current.set(page, el);
+                    else linkRefs.current.delete(page);
                   }}
                   onMouseEnter={event => moveLensTo(event.currentTarget, false)}
                   onFocus={event => moveLensTo(event.currentTarget, false)}
-                  className={({ isActive }) => `nav-dock-link${isActive ? ' is-active' : ''}`}
+                  className={`nav-dock-link${activePage === page ? ' is-active' : ''}`}
+                  aria-current={activePage === page ? 'page' : undefined}
                 >
-                  {link.label}
-                </NavLink>
+                  {t.links[page]}
+                </Link>
               ))}
             </div>
+            <span className="nav-dock-divider" aria-hidden="true" />
+            <Link className="nav-dock-language" to={otherPath} hrefLang={otherLang} onMouseEnter={() => syncActiveLens(false)}>
+              {languageText}
+            </Link>
           </nav>
 
-          <nav className="nav-actions" aria-label="Navegação principal">
+          <nav className="nav-actions" aria-label={t.main}>
+            <Link className="language-switch glass-island" to={otherPath} hrefLang={otherLang} data-glass-surface>
+              {languageText}
+            </Link>
             <button
               ref={triggerRef}
               className="menu-button"
@@ -178,7 +211,7 @@ export default function Navbar() {
               aria-controls="site-navigation"
               aria-haspopup="dialog"
               aria-expanded={menuOpen}
-              aria-label="Abrir menu"
+              aria-label={t.open}
               data-glass-surface
               data-magnetic
               data-magnetic-strength="0.3"
@@ -188,11 +221,24 @@ export default function Navbar() {
           </nav>
         </div>
       </header>
-      {typeof document !== 'undefined' && createPortal(
-        <div ref={overlayRef} id="site-navigation" className={`overlay-menu${menuOpen ? ' is-open' : ''}`} role="dialog" aria-modal={menuOpen ? true : undefined} aria-label="Menu de navegação" aria-hidden={!menuOpen} inert={!menuOpen}>
-          <button className="menu-button overlay-menu-close" type="button" onClick={() => setMenuOpen(false)} aria-label="Fechar menu"><span /><span /></button>
-          <nav className="overlay-menu-links" aria-label="Links de navegação">
-            {navigationLinks.map(link => <NavLink key={link.to} to={link.to} end={link.to === '/'} onClick={() => setMenuOpen(false)} className={({ isActive }) => `overlay-menu-link${isActive ? ' is-active' : ''}`}>{link.label}</NavLink>)}
+      {isClient && createPortal(
+        <div ref={overlayRef} id="site-navigation" className={`overlay-menu${menuOpen ? ' is-open' : ''}`} role="dialog" aria-modal={menuOpen ? true : undefined} aria-label={t.menu} aria-hidden={!menuOpen} inert={!menuOpen}>
+          <button className="menu-button overlay-menu-close" type="button" onClick={() => setMenuOpen(false)} aria-label={t.close}><span /><span /></button>
+          <nav className="overlay-menu-links" aria-label={t.menuLinks}>
+            {MENU_PAGES.map(page => (
+              <Link
+                key={page}
+                to={paths[page]}
+                onClick={() => setMenuOpen(false)}
+                className={`overlay-menu-link${activePage === page ? ' is-active' : ''}`}
+                aria-current={activePage === page ? 'page' : undefined}
+              >
+                {t.links[page]}
+              </Link>
+            ))}
+            <Link className="overlay-menu-language" to={otherPath} hrefLang={otherLang} lang={otherLang} onClick={() => setMenuOpen(false)}>
+              {t.switchLabel}
+            </Link>
           </nav>
         </div>, document.body,
       )}

@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { DICTIONARIES } from '../i18n';
+import { localeOf } from '../routes';
+import { useLocation } from 'react-router-dom';
 
 type CursorMode = 'default' | 'interactive' | 'project';
 
@@ -7,6 +10,7 @@ export default function LiquidCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<CursorMode>('default');
   const [visible, setVisible] = useState(false);
+  const label = DICTIONARIES[localeOf(useLocation().pathname)].projects.cursor;
 
   useEffect(() => {
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -84,7 +88,7 @@ export default function LiquidCursor() {
       className={`liquid-cursor is-${mode}${visible ? ' is-visible' : ''}`}
       aria-hidden="true"
     >
-      <span className="liquid-cursor-label">Explorar ↗</span>
+      <span className="liquid-cursor-label">{label} →</span>
     </div>
   );
 }

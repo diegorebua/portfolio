@@ -1,8 +1,8 @@
-// Records the hover previews of the home project cards from the live sites.
-// Each project with `preview` in src/constants.ts gets a WebM, an MP4 and a
-// poster (the first frame), so the still image and the video match exactly.
+// Records the project previews from the live sites. Each project with `preview`
+// in src/content/projects.ts gets a WebM, an MP4 and a poster (the first frame),
+// so the still image and the video match exactly.
 // File names carry a content hash, because /assets/* is served as immutable:
-// a new recording gets new names, and src/constants.ts is updated to match.
+// a new recording gets new names, and src/content/projects.ts is updated to match.
 // Requires Google Chrome and ffmpeg built with libvpx-vp9 and libx264.
 // Usage: npm run previews:record [-- <project id> ...]
 import { spawnSync } from 'node:child_process';
@@ -12,10 +12,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
-import { PROJECTS } from '../src/constants.ts';
+import { PROJECTS } from '../src/content/projects.ts';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
-const constantsFile = fileURLToPath(new URL('../src/constants.ts', import.meta.url));
+const contentFile = fileURLToPath(new URL('../src/content/projects.ts', import.meta.url));
 // 16 / 9.5, the same ratio as --ratio-card, so nothing is lost to cropping.
 const VIEWPORT = { width: 1440, height: 855 };
 const OUTPUT = { width: 1280, height: 760 };
@@ -222,7 +222,7 @@ async function writePosters(browser, firstFrame, output) {
 const shortHash = file => createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
 
 // Moves the encoded files into public/ under hashed names, points
-// src/constants.ts at them and deletes the previous recording.
+// src/content/projects.ts at them and deletes the previous recording.
 function publish(preview, output) {
   const folder = path.posix.dirname(preview.poster);
   const posterHash = shortHash(output.poster);
@@ -239,13 +239,13 @@ function publish(preview, output) {
   ];
   for (const [source, , target] of files) copyFileSync(source, publicPath(target));
 
-  let constants = readFileSync(constantsFile, 'utf8');
+  let content = readFileSync(contentFile, 'utf8');
   for (const key of ['poster', 'webm', 'mp4']) {
     const quoted = `'${preview[key]}'`;
-    if (constants.split(quoted).length !== 2) throw new Error(`Expected one ${quoted} in src/constants.ts`);
-    constants = constants.replace(quoted, `'${next[key]}'`);
+    if (content.split(quoted).length !== 2) throw new Error(`Expected one ${quoted} in src/content/projects.ts`);
+    content = content.replace(quoted, `'${next[key]}'`);
   }
-  writeFileSync(constantsFile, constants);
+  writeFileSync(contentFile, content);
 
   for (const [, previous, target] of files) {
     if (previous !== target && existsSync(publicPath(previous))) rmSync(publicPath(previous));

@@ -1,69 +1,85 @@
 import { useEffect, useRef } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Outlet, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import LayerCurtain, { type CurtainHandle } from './components/LayerCurtain';
 import LiquidBackdrop from './components/LiquidBackdrop';
 import LiquidCursor from './components/LiquidCursor';
-import useSmoothScroll from './hooks/useSmoothScroll';
-import useScrollReveal from './hooks/useScrollReveal';
+import { getProjectBySlug } from './content/projects';
 import useGlassInteractions from './hooks/useGlassInteractions';
-import HomeView from './views/HomeView';
+import usePageTransition from './hooks/usePageTransition';
+import useScrollReveal from './hooks/useScrollReveal';
+import useSmoothScroll from './hooks/useSmoothScroll';
+import { DICTIONARIES } from './i18n';
+import { PATHS, localeOf, matchRoute } from './routes';
+import { applyPageMeta, getPageMeta } from './seo';
 import AboutView from './views/AboutView';
-import CapabilitiesView from './views/CapabilitiesView';
-import ProjectsView from './views/ProjectsView';
-import ExperienceView from './views/ExperienceView';
 import ContactView from './views/ContactView';
+import HomeView from './views/HomeView';
+import NotFoundView from './views/NotFoundView';
+import ProjectView from './views/ProjectView';
+import ProjectsView from './views/ProjectsView';
 
-const titles: Record<string, string> = {
-  '/': 'Diego Rebuá — Desenvolvedor Full Stack',
-  '/sobre': 'Sobre — Diego Rebuá',
-  '/atuacao': 'Atuação — Diego Rebuá',
-  '/projetos': 'Projetos — Diego Rebuá',
-  '/trajetoria': 'Trajetória — Diego Rebuá',
-  '/contato': 'Contato — Diego Rebuá',
-};
+/** What the curtain says while it covers the screen: where the visitor is going. */
+function destinationName(pathname: string): string {
+  const match = matchRoute(pathname);
+  if (match.key === 'project' && match.slug) return getProjectBySlug(match.locale, match.slug)?.project.name ?? '';
+  if (match.key === 'notFound' || match.key === 'project') return '404';
+  return DICTIONARIES[match.locale].nav.links[match.key];
+}
 
-function Site() {
-  const { pathname } = useLocation();
+/** Content and footer of every page. They change together, under the curtain. */
+function PageLayout() {
+  return (
+    <>
+      <main id="main-content" tabIndex={-1}>
+        <Outlet />
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+export default function App() {
   const shellRef = useRef<HTMLDivElement>(null);
+  const curtainRef = useRef<CurtainHandle>(null);
+
+  useSmoothScroll();
+  // The page on screen. It trails the address for the moment the curtain takes to cover it.
+  const shown = usePageTransition(curtainRef, destinationName);
+  const t = DICTIONARIES[localeOf(shown.pathname)];
 
   useEffect(() => {
-    document.title = titles[pathname] ?? 'Diego Rebuá';
-  }, [pathname]);
+    applyPageMeta(getPageMeta(shown.pathname));
+  }, [shown.pathname]);
 
-  useSmoothScroll(pathname);
-  useScrollReveal(shellRef, pathname);
-  useGlassInteractions(shellRef, pathname);
+  useScrollReveal(shellRef, shown.pathname);
+  useGlassInteractions(shellRef, shown.pathname);
 
   return (
     <div ref={shellRef} className="site-shell">
+      <a className="skip-link" href="#main-content">{t.nav.skip}</a>
       <LiquidBackdrop />
       <div className="film-grain" aria-hidden="true" />
       <div className="scroll-progress" aria-hidden="true" />
       <LiquidCursor />
       <Navbar />
-      <main id="main-content">
-        <Routes>
-          <Route path="/" element={<HomeView />} />
-          <Route path="/sobre" element={<AboutView />} />
-          <Route path="/atuacao" element={<CapabilitiesView />} />
-          <Route path="/projetos" element={<ProjectsView />} />
-          <Route path="/trajetoria" element={<ExperienceView />} />
-          <Route path="/contato" element={<ContactView />} />
-          <Route path="/about" element={<Navigate to="/sobre" replace />} />
-          <Route path="/stack" element={<Navigate to="/atuacao" replace />} />
-          <Route path="/skills" element={<Navigate to="/atuacao" replace />} />
-          <Route path="/projects" element={<Navigate to="/projetos" replace />} />
-          <Route path="/experience" element={<Navigate to="/trajetoria" replace />} />
-          <Route path="/contact" element={<Navigate to="/contato" replace />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-      <Footer />
+      <Routes location={shown}>
+        <Route element={<PageLayout />}>
+          <Route path={PATHS.pt.home} element={<HomeView />} />
+          <Route path={PATHS.pt.projects} element={<ProjectsView />} />
+          <Route path={`${PATHS.pt.projects}/:slug`} element={<ProjectView />} />
+          <Route path={PATHS.pt.about} element={<AboutView />} />
+          <Route path={PATHS.pt.contact} element={<ContactView />} />
+          <Route path={PATHS.en.home} element={<HomeView />} />
+          <Route path={PATHS.en.projects} element={<ProjectsView />} />
+          <Route path={`${PATHS.en.projects}/:slug`} element={<ProjectView />} />
+          <Route path={PATHS.en.about} element={<AboutView />} />
+          <Route path={PATHS.en.contact} element={<ContactView />} />
+          <Route path="*" element={<NotFoundView />} />
+        </Route>
+      </Routes>
+      <LayerCurtain ref={curtainRef} names={t.layers.names} />
     </div>
   );
-}
-
-export default function App() {
-  return <Site />;
 }

@@ -3,12 +3,14 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { richEffectsQuery } from '../lib/effects';
+import { setSmoothScroller } from '../lib/scroll';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export default function useSmoothScroll(pathname: string) {
+/** Smooth scrolling on large screens with a mouse, and the progress bar everywhere. */
+export default function useSmoothScroll() {
   useEffect(() => {
     const root = document.documentElement;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -38,6 +40,7 @@ export default function useSmoothScroll(pathname: string) {
       smoothWheel: true,
       touchMultiplier: 1.4,
     });
+    setSmoothScroller(lenis);
 
     const handleLenisScroll = ({ progress }: { progress: number }) => {
       setProgress(progress);
@@ -74,16 +77,8 @@ export default function useSmoothScroll(pathname: string) {
       window.removeEventListener('resize', handleResize);
       gsap.ticker.remove(tick);
       lenis.off('scroll', handleLenisScroll);
+      setSmoothScroller(null);
       lenis.destroy();
     };
   }, []);
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    document.querySelector<HTMLElement>('.scroll-progress')?.style.setProperty('--scroll-progress', '0');
-    const id = window.requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, [pathname]);
 }

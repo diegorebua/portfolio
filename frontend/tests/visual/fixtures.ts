@@ -7,8 +7,7 @@ import path from 'node:path';
 
 export const routes = [
   { name: 'home', path: '/' }, { name: 'sobre', path: '/sobre' },
-  { name: 'stack', path: '/stack' }, { name: 'projetos', path: '/projetos' },
-  { name: 'trajetoria', path: '/trajetoria' }, { name: 'contato', path: '/contato' },
+  { name: 'projetos', path: '/projetos' }, { name: 'contato', path: '/contato' },
 ];
 
 export const test = base.extend({

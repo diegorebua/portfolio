@@ -1,14 +1,12 @@
 import ArrowIcon from '../components/ArrowIcon';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { EMAIL } from '../constants';
+import { EMAIL, SOCIAL_LINKS } from '../constants';
+import { useDictionary } from '../i18n';
 
 type SocialChannel = {
-  id: 'linkedin' | 'github' | 'instagram';
+  id: keyof typeof SOCIAL_LINKS;
   label: string;
-  handle: string;
-  note: string;
-  url: string;
   icon: ReactNode;
 };
 
@@ -53,33 +51,13 @@ const CheckIcon = (
 );
 
 const socials: SocialChannel[] = [
-  {
-    id: 'linkedin',
-    label: 'LinkedIn',
-    handle: '/in/diegorebuá',
-    note: 'Carreira, conexões e oportunidades',
-    url: 'https://www.linkedin.com/in/diegorebu%C3%A1/',
-    icon: LinkedInIcon,
-  },
-  {
-    id: 'github',
-    label: 'GitHub',
-    handle: '@diegorebua',
-    note: 'Código aberto e repositórios',
-    url: 'https://github.com/diegorebua',
-    icon: GitHubIcon,
-  },
-  {
-    id: 'instagram',
-    label: 'Instagram',
-    handle: '@diegorebua',
-    note: 'Dia a dia e contato direto',
-    url: 'https://www.instagram.com/diegorebua/',
-    icon: InstagramIcon,
-  },
+  { id: 'linkedin', label: 'LinkedIn', icon: LinkedInIcon },
+  { id: 'github', label: 'GitHub', icon: GitHubIcon },
+  { id: 'instagram', label: 'Instagram', icon: InstagramIcon },
 ];
 
 export default function ContactView() {
+  const t = useDictionary().contact;
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -99,17 +77,17 @@ export default function ContactView() {
   return (
     <section className="page contact-page container" aria-labelledby="contact-title">
       <header className="page-heading">
-        <p className="eyebrow">CONTATO / 05</p>
-        <h1 id="contact-title">Vamos conversar</h1>
-        <p>Tem um projeto, uma oportunidade ou uma boa ideia? Me conte o que você tem em mente.</p>
+        <p className="eyebrow">{t.eyebrow}</p>
+        <h1 id="contact-title">{t.title}</h1>
+        <p>{t.lead}</p>
       </header>
 
       <div className="contact-panel" data-glass-surface>
         <div className="contact-panel-head">
-          <p className="eyebrow">CONTATO DIRETO · E-MAIL</p>
+          <p className="eyebrow">{t.direct}</p>
           <span className="contact-availability">
             <span className="status-dot" aria-hidden="true" />
-            DISPONÍVEL PARA PROJETOS
+            {t.availability}
           </span>
         </div>
 
@@ -120,7 +98,7 @@ export default function ContactView() {
         <div className="contact-actions">
           <a className="contact-cta" href={`mailto:${EMAIL}`} data-glass-surface data-magnetic>
             {MailIcon}
-            <span>Enviar e-mail</span>
+            <span>{t.send}</span>
             <ArrowIcon />
           </a>
           <button
@@ -132,19 +110,19 @@ export default function ContactView() {
             data-magnetic
           >
             {copied ? CheckIcon : CopyIcon}
-            <span>{copied ? 'E-mail copiado' : 'Copiar endereço'}</span>
+            <span>{copied ? t.copied : t.copy}</span>
           </button>
         </div>
       </div>
 
       <div className="contact-socials-section">
-        <p className="eyebrow">REDES & CANAIS</p>
+        <p className="eyebrow">{t.socials}</p>
         <div className="contact-socials-grid">
           {socials.map(social => (
             <a
               key={social.id}
               className="contact-social-card"
-              href={social.url}
+              href={SOCIAL_LINKS[social.id]}
               target="_blank"
               rel="noopener noreferrer"
               data-glass-surface
@@ -155,8 +133,8 @@ export default function ContactView() {
               </div>
               <div className="contact-social-body">
                 <h2>{social.label}</h2>
-                <span className="contact-social-handle">{social.handle}</span>
-                <p>{social.note}</p>
+                <span className="contact-social-handle">{t.channels[social.id].handle}</span>
+                <p>{t.channels[social.id].note}</p>
               </div>
             </a>
           ))}

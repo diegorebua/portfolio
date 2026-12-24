@@ -1,3 +1,7 @@
+export type Locale = 'pt' | 'en';
+
+/** A text that changes with the language of the page. */
+export type Localized<T> = Record<Locale, T>;
 
 export interface ProjectPreview {
   /** Still frame shown while the video is not playing. */
@@ -6,24 +10,49 @@ export interface ProjectPreview {
   mp4: string;
 }
 
-export interface Project {
+export type ProjectCategory = 'frontend' | 'backend' | 'fullstack';
+
+/** A project as it is stored, with every translated text keyed by language. */
+export interface ProjectEntry {
   id: string;
-  title: string;
-  summary: string;
+  /** Last part of the project page address, the same in both languages. */
+  slug: string;
+  name: string;
+  tagline: Localized<string>;
+  summary: Localized<string>;
+  /** Shown on the cards. */
   tech: string[];
-  link?: string;
+  link: string;
   image: string;
   images?: string[];
-  /** Scroll recording: plays on hover or touch on the home and on its own in the projects page. */
+  /** Scroll recording: plays on hover or touch on the home and on its own elsewhere. */
   preview?: ProjectPreview;
-  category: 'frontend' | 'backend' | 'fullstack';
+  category: ProjectCategory;
+  year: string;
+  role: Localized<string>;
+  client: Localized<string>;
+  intro: Localized<string>;
+  challenge: Localized<string>;
+  solution: Localized<string>;
+  highlights: Localized<string[]>;
+  /** Shown on the project page: checked against each repository. */
+  stack: string[];
 }
 
-export interface Skill {
-  name: string;
-  icon: string;
-  category: 'language' | 'framework' | 'tool';
-  roleTag?: string;
+type TranslatedKey = 'tagline' | 'summary' | 'role' | 'client' | 'intro' | 'challenge' | 'solution' | 'highlights';
+
+/** A project in one language. */
+export interface Project extends Omit<ProjectEntry, TranslatedKey> {
+  /** Name and tagline, as shown on the cards. */
+  title: string;
+  tagline: string;
+  summary: string;
+  role: string;
+  client: string;
+  intro: string;
+  challenge: string;
+  solution: string;
+  highlights: string[];
 }
 
 export interface CapabilityGroup {
@@ -41,4 +70,11 @@ export interface Experience {
   role: string;
   period: string;
   description: string[];
+}
+
+/** A heading that ends in the serif emphasis: whole lines first, then the last one. */
+export interface Heading {
+  lines?: string[];
+  prefix?: string;
+  emphasis: string;
 }

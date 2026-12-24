@@ -1,32 +1,45 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
+import { HOVER_QUERY, MOTION_QUERY, matchesQuery, savesData } from '../lib/effects';
 import type { ProjectPreview } from '../types';
 
-// Users who prefer reduced motion keep the still poster and never download the file.
-const MOTION_QUERY = '(prefers-reduced-motion: no-preference)';
-// With a real pointer the video follows hover; elsewhere it starts on touch.
-const HOVER_QUERY = '(hover: hover) and (pointer: fine)';
 // Start buffering a little before the card scrolls into view, so the first
-// hover or touch plays at once.
+// hover plays at once.
 const PRELOAD_MARGIN = '300px 0px';
 // Autoplay starts once this share of the card image is on screen.
 const AUTOPLAY_RATIO = 0.35;
 
 type Trigger = 'hover' | 'touch' | 'visible';
 
-const matches = (query: string) => window.matchMedia(query).matches;
+type Options = {
+  /** The video runs while it is on screen, instead of on hover or touch. */
+  autoPlay?: boolean;
+  /** With autoPlay: the visitor paused it. */
+  paused?: boolean;
+};
 
+// WebM where the browser plays it, MP4 elsewhere.
 const pickSource = (video: HTMLVideoElement, preview: ProjectPreview) =>
-  video.canPlayType('video/webm; codecs="vp9"') ? preview.webm : preview.mp4;
+  (video.canPlayType('video/webm; codecs="vp9"') !== '' ? preview.webm : preview.mp4);
 
-/** With `autoPlay` the video runs while it is on screen, instead of on hover or touch. */
-export function useHoverPreview(preview?: ProjectPreview, autoPlay = false) {
+/**
+ * Plays a project recording over its poster. Visitors who prefer reduced motion
+ * keep the still poster and never download the file; so do the ones saving data,
+ * unless they ask for it with a hover or a touch.
+ */
+export function useHoverPreview(preview?: ProjectPreview, { autoPlay = false, paused = false }: Options = {}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   // What is asking for playback right now, if anything.
   const trigger = useRef<Trigger | null>(null);
   const [touchedCard, setTouchedCard] = useState<HTMLElement | null>(null);
   const [source, setSource] = useState<string>();
   const [isPlaying, setIsPlaying] = useState(false);
+  // Known only in the browser: it decides whether a pause button makes sense.
+  const [autoPlays, setAutoPlays] = useState(false);
+
+  useEffect(() => {
+    setAutoPlays(autoPlay && preview !== undefined && matchesQuery(MOTION_QUERY) && !savesData());
+  }, [autoPlay, preview]);
 
   const playFromStart = useCallback((video: HTMLVideoElement) => {
     video.muted = true;
@@ -36,7 +49,7 @@ export function useHoverPreview(preview?: ProjectPreview, autoPlay = false) {
 
   const begin = useCallback((next: Trigger) => {
     const video = videoRef.current;
-    if (!preview || !video || !matches(MOTION_QUERY)) return false;
+    if (!preview || !video || !matchesQuery(MOTION_QUERY)) return false;
     trigger.current = next;
     // Normally already buffered; otherwise the effect below starts it once set.
     if (!source) setSource(pickSource(video, preview));
@@ -53,7 +66,7 @@ export function useHoverPreview(preview?: ProjectPreview, autoPlay = false) {
 
   // Touch playback ignores hover and focus: browsers emulate both after a tap.
   const start = useCallback(() => {
-    if (trigger.current !== 'touch' && matches(HOVER_QUERY)) begin('hover');
+    if (trigger.current !== 'touch' && matchesQuery(HOVER_QUERY)) begin('hover');
   }, [begin]);
 
   const stop = useCallback(() => {
@@ -61,7 +74,7 @@ export function useHoverPreview(preview?: ProjectPreview, autoPlay = false) {
   }, [end]);
 
   const onPointerDown = useCallback((event: ReactPointerEvent<HTMLElement>) => {
-    if (event.pointerType === 'mouse' && matches(HOVER_QUERY)) return;
+    if (event.pointerType === 'mouse' && matchesQuery(HOVER_QUERY)) return;
     // Swiping again over the same card must not restart the recording.
     if (trigger.current === 'touch' && videoRef.current?.paused === false) return;
     if (begin('touch')) setTouchedCard(event.currentTarget);
@@ -85,9 +98,12 @@ export function useHoverPreview(preview?: ProjectPreview, autoPlay = false) {
     };
   }, [touchedCard, end]);
 
+  // Buffer ahead of the first hover, or of autoplay. On touch screens a card that
+  // plays on demand downloads nothing until it is touched.
   useEffect(() => {
     const video = videoRef.current;
-    if (!preview || !video || !matches(MOTION_QUERY)) return undefined;
+    if (!preview || !video || !matchesQuery(MOTION_QUERY)) return undefined;
+    if (autoPlay ? savesData() : !matchesQuery(HOVER_QUERY)) return undefined;
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
@@ -95,17 +111,21 @@ export function useHoverPreview(preview?: ProjectPreview, autoPlay = false) {
     }, { rootMargin: PRELOAD_MARGIN });
     observer.observe(video);
     return () => observer.disconnect();
-  }, [preview]);
+  }, [preview, autoPlay]);
 
   useEffect(() => {
     const video = videoRef.current;
     if (source && video && trigger.current) playFromStart(video);
   }, [source, playFromStart]);
 
-  // Autoplay: pause off screen and resume from the same point on the way back.
+  // Autoplay: pause off screen, or when asked to, and resume from the same point.
   useEffect(() => {
     const video = videoRef.current;
-    if (!autoPlay || !source || !video) return undefined;
+    if (!autoPlays || !source || !video) return undefined;
+    if (paused) {
+      video.pause();
+      return undefined;
+    }
     const observer = new IntersectionObserver(entries => {
       if (!entries.at(-1)?.isIntersecting) {
         video.pause();
@@ -117,7 +137,7 @@ export function useHoverPreview(preview?: ProjectPreview, autoPlay = false) {
     }, { threshold: AUTOPLAY_RATIO });
     observer.observe(video);
     return () => observer.disconnect();
-  }, [autoPlay, source]);
+  }, [autoPlays, source, paused]);
 
   // Some machines fail to decode the WebM: carry on with the MP4 instead.
   const onError = useCallback(() => {
@@ -132,5 +152,5 @@ export function useHoverPreview(preview?: ProjectPreview, autoPlay = false) {
     else videoRef.current?.pause();
   }, []);
 
-  return { videoRef, source, isPlaying, start, stop, onPointerDown, onPlaying, onError };
+  return { videoRef, source, isPlaying, autoPlays, start, stop, onPointerDown, onPlaying, onError };
 }

@@ -1,6 +1,9 @@
 import type { Page } from '@playwright/test';
-import { PROJECTS } from '../../src/constants';
+import { getProjects } from '../../src/content/projects';
+import { projectPath } from '../../src/routes';
 import { test, expect, routes, ready, assertLayout, visual } from './fixtures';
+
+const PROJECTS = getProjects('pt');
 
 for (const route of routes) {
   test(`${route.name}: page`, async ({ page }, info) => {
@@ -22,7 +25,10 @@ test('navigation: overlay and keyboard', async ({ page }, info) => {
     await expect(dock).toBeVisible();
     await expect(page.getByRole('button', { name: 'Abrir menu', exact: true })).toBeHidden();
     for (const link of await dock.getByRole('link').all()) await expect(link).toBeInViewport({ ratio: 1 });
-    await expect(dock.getByRole('link', { name: 'Início', exact: true })).toHaveAttribute('aria-current', 'page');
+    // The mark leads home; the dock holds the three sections and the language.
+    await expect(dock.getByRole('link', { name: /início$/ })).toHaveAttribute('href', '/');
+    await expect(dock.getByRole('link', { name: 'English version' })).toHaveAttribute('href', '/en');
+    await expect(dock.locator('[aria-current="page"]')).toHaveCount(0);
     const contact = dock.getByRole('link', { name: 'Contato', exact: true });
     await contact.focus();
     await expect(contact).toBeFocused();
@@ -59,10 +65,11 @@ test('projects: cards show the full details', async ({ page }, info) => {
     await expect(card.getByRole('heading', { level: 2 })).toHaveText(project.title);
     await expect(card.getByText(project.summary)).toBeVisible();
     for (const tech of project.tech) await expect(card.getByText(tech, { exact: true })).toBeVisible();
-    await expect(card.getByRole('link')).toHaveAttribute('href', project.link!);
+    // The card opens the page of the project, which then leads to the live site.
+    await expect(card.getByRole('link').first()).toHaveAttribute('href', projectPath('pt', project.slug));
   }
   // The keyboard focus must stay visible over the screenshot.
-  const link = cards.first().getByRole('link');
+  const link = cards.first().getByRole('link').first();
   await link.focus();
   await expect(link).toBeFocused();
   await assertLayout(page);
@@ -94,4 +101,27 @@ test('motion: reveal and navigation remain functional', async ({ page }) => {
   await expect(page.getByRole('dialog').getByRole('link', { name: 'Contato', exact: true })).toHaveCSS('opacity', '1');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+test('project page: content, live site and next project', async ({ page }) => {
+  const [project, next] = PROJECTS;
+  await page.goto(projectPath('pt', project.slug));
+  await ready(page);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(project.name);
+  await expect(page.getByText(project.challenge)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Visitar o site' })).toHaveAttribute('href', project.link);
+  await expect(page.locator('.footer-title')).toHaveAttribute('href', projectPath('pt', next.slug));
+  await assertLayout(page);
+});
+
+test('languages: the switch keeps the page and missing addresses get the 404', async ({ page }) => {
+  await page.goto('/sobre');
+  await ready(page);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+  await page.goto('/en/about');
+  await ready(page);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('About me');
+  await page.goto('/endereco-que-nao-existe');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Página não encontrada');
 });

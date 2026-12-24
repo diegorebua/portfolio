@@ -2,51 +2,140 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { renderToStaticMarkup } from 'react-dom/server';
-import { StaticRouter } from 'react-router-dom';
-import App from './App';
-import { FEATURED_PROJECTS, PROJECTS, SKILLS } from './constants';
+import { PROJECTS, getFeaturedProjects, getProjectBySlug, getProjects } from './content/projects';
+import { renderPage } from './entry-server';
+import { DICTIONARIES } from './i18n';
+import { ABOUT_ANCHORS, LEGACY_REDIRECTS, LOCALES, PATHS, allPagePaths, matchRoute, projectPath, routeId, type PageKey } from './routes';
+import { getPageMeta, renderHead } from './seo';
 
-const routes = [
-  { path: '/', headingId: 'home-title', heading: 'Diego' },
-  { path: '/sobre', headingId: 'about-title', heading: 'Sobre mim' },
-  { path: '/atuacao', headingId: 'capabilities-title', heading: 'Atuação' },
-  { path: '/projetos', headingId: 'projects-title', heading: 'Projetos' },
-  { path: '/trajetoria', headingId: 'experience-title', heading: 'Trajetória' },
-  { path: '/contato', headingId: 'contact-title', heading: 'Vamos conversar' },
-];
+const publicFile = (asset: string) => fileURLToPath(new URL(`../public${asset}`, import.meta.url));
 
-for (const { path, headingId, heading } of routes) {
-  test(`${path} renders its page and navigation`, () => {
-    const html = renderToStaticMarkup(<StaticRouter location={path}><App /></StaticRouter>);
-    assert.ok(html.includes(`<h1 id="${headingId}"`));
-    assert.ok(html.includes(heading));
-    assert.ok(html.includes('Navegação principal'));
+// React writes these characters as entities in the HTML it renders.
+const escaped = (text: string) => text.replace(/&/g, '&amp;').replace(/'/g, '&#x27;').replace(/"/g, '&quot;');
+
+const HEADING_IDS: Record<PageKey, string> = {
+  home: 'home-title',
+  projects: 'projects-title',
+  about: 'about-title',
+  contact: 'contact-title',
+};
+
+for (const locale of LOCALES) {
+  const t = DICTIONARIES[locale];
+
+  for (const page of Object.keys(HEADING_IDS) as PageKey[]) {
+    const path = PATHS[locale][page];
+    test(`${path} renders its page, in its language, with the three-item menu`, () => {
+      const html = renderPage(path);
+      assert.ok(html.includes(`<h1 id="${HEADING_IDS[page]}"`));
+      assert.ok(html.includes(`aria-label="${escaped(t.nav.main)}"`));
+      for (const item of ['projects', 'about', 'contact'] as const) {
+        assert.ok(html.includes(`href="${PATHS[locale][item]}"`), `Missing menu link to ${item}`);
+      }
+      assert.ok(html.includes(escaped(t.nav.skip)), 'Missing the skip link');
+    });
+  }
+
+  test(`${PATHS[locale].home} shows only the featured projects, in order`, () => {
+    const html = renderPage(PATHS[locale].home);
+    const titles = [...html.matchAll(/<h3><a [^>]*>(.*?)<\/a><\/h3>/g)].map(([, title]) => title);
+    assert.deepEqual(titles, getFeaturedProjects(locale).map(({ title }) => escaped(title)));
+    assert.equal(titles.length, 2);
   });
+
+  test(`${PATHS[locale].projects} lists every project with a link to its own page`, () => {
+    const html = renderPage(PATHS[locale].projects);
+    for (const project of getProjects(locale)) {
+      assert.ok(html.includes(escaped(project.title)), `Missing project: ${project.name}`);
+      assert.ok(html.includes(`href="${projectPath(locale, project.slug)}"`), `Missing page link: ${project.name}`);
+    }
+  });
+
+  test(`${PATHS[locale].about} holds the sections the old pages became`, () => {
+    const html = renderPage(PATHS[locale].about);
+    const anchors = ABOUT_ANCHORS[locale];
+    assert.ok(html.includes(`id="${anchors.capabilities}"`));
+    assert.ok(html.includes(`id="${anchors.experience}"`));
+    for (const group of t.capabilities) assert.ok(html.includes(escaped(group.titleEmphasis)), `Missing capability: ${group.id}`);
+    for (const experience of t.about.experience.items) assert.ok(html.includes(escaped(experience.role)), `Missing role: ${experience.role}`);
+  });
+
+  for (const entry of PROJECTS) {
+    const path = projectPath(locale, entry.slug);
+    test(`${path} tells the project and leads to the next one`, () => {
+      const found = getProjectBySlug(locale, entry.slug);
+      assert.ok(found);
+      const html = renderPage(path);
+      assert.ok(html.includes('<h1 id="case-title"'));
+      for (const text of [found.project.name, found.project.role, found.project.challenge, found.project.solution, ...found.project.highlights]) {
+        assert.ok(html.includes(escaped(text)), `Missing text: ${text}`);
+      }
+      assert.ok(html.includes(`href="${found.project.link}"`), 'Missing the link to the live site');
+      assert.ok(html.includes(`href="${projectPath(locale, found.next.slug)}"`), 'Missing the link to the next project');
+    });
+  }
+
+  for (const path of [`${PATHS[locale].projects}/does-not-exist`, `${PATHS[locale].contact}/extra`]) {
+    test(`${path} answers with the not-found page`, () => {
+      const html = renderPage(path);
+      assert.ok(html.includes('<h1 id="notfound-title"'));
+      assert.ok(html.includes(escaped(t.notFound.title)));
+      assert.equal(routeId(matchRoute(path)), `404:${locale}`);
+    });
+  }
 }
 
-test('home shows only the featured projects, in order', () => {
-  const html = renderToStaticMarkup(<StaticRouter location="/"><App /></StaticRouter>);
-  const titles = [...html.matchAll(/<h3>(.*?)<\/h3>/g)].map(([, title]) => title);
-  assert.deepEqual(titles, FEATURED_PROJECTS.map(({ title }) => title));
-  assert.equal(titles.length, 2);
+test('no page renders a style attribute, which the Content-Security-Policy refuses', () => {
+  for (const path of [...allPagePaths(), '/404', '/en/404']) {
+    assert.doesNotMatch(renderPage(path), /\sstyle="/, `Inline style in ${path}`);
+  }
+});
+
+test('every page has its own title, description and address', () => {
+  const pages = allPagePaths().map(path => ({ path, meta: getPageMeta(path) }));
+  assert.equal(new Set(pages.map(({ meta }) => meta.title)).size, pages.length, 'Repeated title');
+  assert.equal(new Set(pages.map(({ meta }) => meta.description)).size, pages.length, 'Repeated description');
+  assert.equal(new Set(pages.map(({ meta }) => meta.canonical)).size, pages.length, 'Repeated canonical address');
+
+  for (const { path, meta } of pages) {
+    assert.ok(meta.description.length >= 50 && meta.description.length <= 300, `Description length of ${path}: ${meta.description.length}`);
+    assert.equal(meta.alternates.length, LOCALES.length + 1, `Alternates of ${path}`);
+    const head = renderHead(meta);
+    assert.ok(head.includes('<link rel="canonical"') && head.includes('property="og:title"'), `Incomplete head of ${path}`);
+  }
+
+  assert.equal(getPageMeta('/does-not-exist').indexable, false);
+  assert.ok(renderHead(getPageMeta('/does-not-exist')).includes('content="noindex"'));
+});
+
+test('old addresses lead to pages and sections that exist', () => {
+  const sections = Object.values(ABOUT_ANCHORS.pt);
+  for (const { from, to } of LEGACY_REDIRECTS) {
+    const [path, section] = to.split('#');
+    assert.notEqual(matchRoute(path).key, 'notFound', `${from} leads to a missing page: ${to}`);
+    if (section !== undefined) assert.ok(sections.includes(section), `${from} leads to a missing section: ${to}`);
+    assert.equal(matchRoute(from).key, 'notFound', `${from} is a real page and cannot be redirected`);
+  }
 });
 
 test('portfolio references valid local assets and project links', () => {
   assert.equal(new Set(PROJECTS.map(({ id }) => id)).size, PROJECTS.length);
+  assert.equal(new Set(PROJECTS.map(({ slug }) => slug)).size, PROJECTS.length);
 
   const assets = [
-    ...PROJECTS.flatMap(({ image, images }) => [image, ...(images ?? [])]),
-    ...PROJECTS.flatMap(({ preview }) => (preview ? [preview.poster, preview.poster.replace(/\.webp$/, '-640.webp'), preview.webm, preview.mp4] : [])),
-    ...SKILLS.map(({ icon }) => icon),
+    ...PROJECTS.flatMap(({ image, images }) => [image, ...(images ?? [])]).flatMap(image => [image, image.replace(/\.webp$/, '-640.webp')]),
+    ...PROJECTS.flatMap(({ preview }) => (preview
+      ? [preview.poster, preview.poster.replace(/\.webp$/, '-640.webp'), preview.webm, preview.mp4]
+      : [])),
   ];
 
   for (const asset of assets) {
     assert.ok(asset.startsWith('/assets/'), `Unexpected asset path: ${asset}`);
-    assert.ok(existsSync(fileURLToPath(new URL(`../public${asset}`, import.meta.url))), `Missing asset: ${asset}`);
+    assert.ok(existsSync(publicFile(asset)), `Missing asset: ${asset}`);
   }
 
   for (const project of PROJECTS) {
-    assert.ok(project.link && new URL(project.link).protocol === 'https:', `Invalid project link: ${project.title}`);
+    assert.match(project.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/, `Invalid slug: ${project.slug}`);
+    assert.equal(new URL(project.link).protocol, 'https:', `Invalid project link: ${project.name}`);
   }
 });
