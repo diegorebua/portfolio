@@ -1045,7 +1045,9 @@ main:focus { outline: none; }
   transition: --light 450ms ease;
 }
 .signature::before, .signature::after { content: none; }
-.signature > span { display: block; }
+/* Glass surfaces position their children, and Safari leaves positioned text out of the
+   letters it fills with the background: the name would vanish there. */
+.signature > span { display: block; position: static; }
 
 @media (prefers-reduced-motion: reduce) {
   .overlay-menu, .overlay-menu-link { transition-delay: 0s !important; }
