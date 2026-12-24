@@ -1,8 +1,10 @@
 # Cabeçalhos na Cloudflare. O nginx.conf repete os mesmos para a versão em Docker.
 # Sem Cache-Control aqui, a Cloudflare manda conferir se há versão nova a cada visita.
 # style-src 'self' recusa o atributo style no HTML: o prerender falha se algum aparecer.
+# A Cloudflare insere o script de estatísticas de visita (Web Analytics) em cada página do site
+# no ar: script-src e connect-src liberam os endereços dele, e nenhum outro de fora.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()

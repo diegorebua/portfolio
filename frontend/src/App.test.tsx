@@ -140,6 +140,25 @@ test('the Docker server answers like the Cloudflare one', () => {
   }
 });
 
+test('the Content-Security-Policy lets in the analytics script Cloudflare adds to the live pages', () => {
+  const header = readFileSync(publicFile('/_headers'), 'utf8')
+    .split('\n')
+    .map(line => line.trim())
+    .find(line => line.startsWith('Content-Security-Policy:'));
+  assert.ok(header, 'public/_headers lost its Content-Security-Policy');
+  const sourcesOf = (directive: string): string[] =>
+    header
+      .slice(header.indexOf(':') + 1)
+      .split(';')
+      .map(part => part.trim().split(/\s+/))
+      .find(([name]) => name === directive)
+      ?.slice(1) ?? [];
+  // The script is not in the build: Cloudflare inserts it on the way out, so a block only shows on the live site.
+  assert.ok(sourcesOf('script-src').includes('https://static.cloudflareinsights.com'), 'script-src blocks the analytics script');
+  assert.ok(sourcesOf('connect-src').includes('https://cloudflareinsights.com'), 'connect-src blocks the analytics reports');
+  assert.ok(sourcesOf('connect-src').includes("'self'"), 'connect-src blocks the reports sent to /cdn-cgi/rum');
+});
+
 test('portfolio references valid local assets and project links', () => {
   assert.equal(new Set(PROJECTS.map(({ id }) => id)).size, PROJECTS.length);
   assert.equal(new Set(PROJECTS.map(({ slug }) => slug)).size, PROJECTS.length);
