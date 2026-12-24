@@ -215,10 +215,11 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
       }
     }, container);
 
-    // Keyboard navigation must never land on a hidden animated control.
+    // Keyboard navigation must never land on a hidden animated control. The skip link
+    // is not one: its own style shows it on focus and hides it again afterwards.
     const handleFocus = (event: FocusEvent) => {
       const target = event.target;
-      if (!(target instanceof HTMLElement)) return;
+      if (!(target instanceof HTMLElement) || target.matches('.skip-link')) return;
       const animatedAncestor = target.closest<HTMLElement>(
         '.work-card, .contact-panel, .contact-social-card, .experience-item, .capability-panel, .page-jump, .case-facts, .case-row, .case-actions, .notfound-body',
       );
