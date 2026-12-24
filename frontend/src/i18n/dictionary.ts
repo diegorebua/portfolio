@@ -43,9 +43,16 @@ export interface Dictionary {
     switchLabel: string;
   };
   hero: { tagline: string; status: string; scroll: string };
+  reel: { label: string; all: string; pause: string; play: string };
   featured: { index: string; title: Heading; all: string };
   layers: {
-    /** One word per plate, shown under the mark in the opening. */
+    eyebrow: string;
+    title: Heading;
+    lead: string;
+    cta: string;
+    pause: string;
+    play: string;
+    /** One word per plate, shown in the opening and in the page transitions. */
     names: [string, string, string];
   };
   capabilities: CapabilityGroup[];

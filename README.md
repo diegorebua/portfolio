@@ -37,7 +37,7 @@ Os testes verificam as rotas e os arquivos de mídia referenciados pelo portfól
 | Título, descrição, imagem de compartilhamento e dados estruturados de cada página | [`frontend/src/seo.ts`](frontend/src/seo.ts) |
 | HTML de cada endereço, páginas 404, `sitemap.xml` e `_redirects` (parte de `npm run build`) | [`frontend/scripts/prerender.ts`](frontend/scripts/prerender.ts) |
 | Cabeçalhos de segurança e de cache | [`frontend/public/_headers`](frontend/public/_headers) na Cloudflare e [`frontend/nginx.conf`](frontend/nginx.conf) no Docker |
-| Abertura do site e transição entre páginas | [`frontend/src/components/LayerCurtain.tsx`](frontend/src/components/LayerCurtain.tsx) e [`frontend/src/hooks/usePageTransition.ts`](frontend/src/hooks/usePageTransition.ts) |
+| Placas de vidro em 3D da página inicial (Three.js, carregado só em telas grandes com mouse) | [`frontend/src/components/LayersScene.tsx`](frontend/src/components/LayersScene.tsx) |
 
 ## Imagens e vídeos gerados
 

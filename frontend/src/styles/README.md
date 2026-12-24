@@ -9,9 +9,10 @@ alongside these utilities; no additional DOM wrappers are required.
 - `.page-heading`: shared heading width and spacing before page content.
 - `.layout-grid`: one column by default, configurable with `--grid-gap`.
 - Grid modifiers: `--cards`, `--about`, `--skill-group`, `--experience`,
-  `--facts` (the four facts of a project page) and `--gallery` (its extra
-  screens). They retain the existing editorial proportions. On desktop, a last
-  card alone in its `--cards` row spans it, with the image beside the text.
+  `--layers` (text beside the glass plates on the home page), `--facts` (the
+  four facts of a project page) and `--gallery` (its extra screens). They retain
+  the existing editorial proportions. On desktop, a last card alone in its
+  `--cards` row spans it, with the image beside the text.
 - `.layout-stack`: vertical groups, configurable with `--stack-gap`.
 - `.layout-cluster`: wrapping flex rows, configurable with `--cluster-gap`.
 

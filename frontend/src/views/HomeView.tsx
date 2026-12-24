@@ -1,8 +1,10 @@
 import ArrowIcon from '../components/ArrowIcon';
 import { Link } from 'react-router-dom';
 import HeadingText from '../components/HeadingText';
+import HeroReel from '../components/HeroReel';
+import LayersSection from '../components/LayersSection';
 import ProjectCard from '../components/ProjectCard';
-import { getFeaturedProjects } from '../content/projects';
+import { PROJECTS, getFeaturedProjects } from '../content/projects';
 import { useDictionary, useLocale } from '../i18n';
 import { PATHS } from '../routes';
 
@@ -22,6 +24,7 @@ export default function HomeView() {
             </div>
             <p className="hero-detail">{t.hero.tagline}</p>
           </div>
+          <HeroReel projects={featured} total={PROJECTS.length} />
           <div className="hero-footline">
             <span className="hero-status"><span className="status-dot" aria-hidden="true" />{t.hero.status}</span>
             <span><span className="hero-scroll-label">{t.hero.scroll} </span><span aria-hidden="true">↓</span></span>
@@ -39,6 +42,8 @@ export default function HomeView() {
           <div className="home-projects-action"><Link className="text-link" to={PATHS[locale].projects} data-glass-surface data-magnetic>{t.featured.all} <span aria-hidden="true"><ArrowIcon direction="right" /></span></Link></div>
         </div>
       </section>
+
+      <LayersSection />
     </>
   );
 }

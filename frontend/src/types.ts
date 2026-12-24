@@ -8,7 +8,7 @@ export interface ProjectPreview {
   poster: string;
   webm: string;
   mp4: string;
-  /** 640px wide copies, for screens below the desktop breakpoint. */
+  /** 640px wide copies, for phones and for the small thumbnails of the home. */
   webmSmall: string;
   mp4Small: string;
 }

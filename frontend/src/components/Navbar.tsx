@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
-import { useIsClient } from '../hooks/useIsClient';
+import { useIsClient } from '../hooks/useMediaQuery';
 import { DICTIONARIES } from '../i18n';
 import { prefersReducedMotion } from '../lib/effects';
 import { PATHS, matchRoute, pathFor, type PageKey } from '../routes';

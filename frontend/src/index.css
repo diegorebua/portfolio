@@ -37,6 +37,9 @@
   --radius-pill: 999px;
 }
 
+/* PREVIEW ONLY: "?titulos=inter" (see main.tsx) brings the previous heading font back. */
+:root[data-titles="inter"] { --font-display: 'Inter', sans-serif; --display-tight: 1; }
+
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 html.lenis, html.lenis body { height: auto; }
@@ -456,7 +459,7 @@ main:focus { outline: none; }
 }
 .hero-inner {
   position: relative; z-index: 1;
-  display: grid; grid-template-rows: 1fr auto; align-items: end; gap: 1.5rem;
+  display: grid; grid-template-rows: 1fr auto auto; align-items: end; gap: 1.25rem;
   min-height: calc(var(--hero-height) - var(--header-height));
   padding-block: clamp(1rem, 3.5svh, 2.25rem);
 }
@@ -872,7 +875,7 @@ main:focus { outline: none; }
 .contact-social-handle { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: var(--type-label); letter-spacing: 0.04em; }
 .contact-social-body p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
 
-/* Pause button of the recordings that play by themselves */
+/* Pause button of whatever plays by itself: recordings and the 3D scene */
 .preview-toggle {
   position: absolute; left: 1rem; bottom: 1rem; z-index: 3;
   display: grid; place-items: center;
@@ -888,6 +891,58 @@ main:focus { outline: none; }
   border-color: rgba(255, 255, 255, 0.78);
   background: linear-gradient(145deg, rgba(64, 72, 86, 0.72) 0%, rgba(16, 18, 24, 0.68) 100%);
 }
+.preview-toggle--inline {
+  position: static; flex: none;
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* The strip of featured projects at the base of the opening screen */
+.hero-reel { display: grid; gap: 0.75rem; width: 100%; min-width: 0; }
+.hero-reel-head {
+  display: flex; align-items: center; gap: 0.75rem;
+  min-height: 2.75rem;
+  color: #9FA5AE;
+  font-family: 'JetBrains Mono', monospace; font-size: var(--type-label); letter-spacing: 0.08em; line-height: 1.4;
+}
+.hero-reel-rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06)); }
+.hero-reel-all {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  min-height: 2.75rem;
+  color: #F5F5F3; white-space: nowrap;
+  transition: color 180ms ease;
+}
+.hero-reel-all:hover { color: var(--accent-bright); }
+.hero-reel-all:hover .icon-arrow { transform: translateX(3px); }
+.hero-reel-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.reel-item { display: grid; gap: 0.6rem; }
+.reel-thumb {
+  position: relative; display: block; overflow: hidden;
+  aspect-ratio: var(--ratio-card);
+  border: 1px solid rgba(235, 241, 248, 0.2);
+  border-radius: var(--radius-glass-sm);
+  background: #14161A;
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: border-color 240ms ease, transform 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reel-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.reel-item:hover .reel-thumb { border-color: rgba(244, 247, 251, 0.6); transform: translateY(-3px); }
+.reel-caption {
+  display: flex; align-items: baseline; gap: 0.6rem;
+  color: #F5F5F3;
+  font-size: 0.875rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3;
+}
+.reel-caption > span { color: #9FA5AE; font-family: 'JetBrains Mono', monospace; font-size: var(--type-label); font-weight: 500; letter-spacing: 0.08em; }
+@media (width < 40rem) {
+  /* Phones: two small posters in one row, so the name keeps its place over the photo. */
+  .hero-reel { gap: 0.5rem; }
+  .hero-reel-head { min-height: 0; }
+  .hero-reel-rule, .hero-reel-all { display: none; }
+  .reel-item { grid-template-columns: 4.75rem minmax(0, 1fr); align-items: center; gap: 0.65rem; min-height: 2.75rem; }
+  .reel-thumb { border-radius: 8px; }
+  .reel-caption { flex-direction: column; align-items: start; gap: 0.15rem; font-size: 0.8125rem; }
+}
 
 /* The mark of the site: three glass plates in a pile, drawn with CSS alone.
    --plate-step is the distance between plates, as a share of a plate's height. */
@@ -902,14 +957,27 @@ main:focus { outline: none; }
   --i: 0;
   position: absolute; top: -2%; left: 7%;
   width: 86%; aspect-ratio: 16 / 10;
+  overflow: hidden;
   border: 1px solid rgba(235, 241, 248, 0.62);
   border-radius: 10% / 16%;
   background: linear-gradient(135deg, rgba(64, 70, 82, 0.95) 0%, rgba(21, 24, 30, 0.95) 100%);
   transform: translateY(calc(var(--i) * var(--plate-step))) rotateX(60deg) rotateZ(45deg);
+  transition: translate 420ms cubic-bezier(0.2, 0.7, 0.2, 1), border-color 300ms ease;
 }
 .layer-plate:nth-child(1) { z-index: 3; }
 .layer-plate:nth-child(2) { --i: 1; z-index: 2; border-color: rgba(235, 241, 248, 0.46); }
 .layer-plate:nth-child(3) { --i: 2; z-index: 1; border-color: rgba(235, 241, 248, 0.32); }
+.layer-plate svg {
+  display: block; width: 100%; height: 100%;
+  fill: none; stroke: rgba(210, 218, 228, 0.55); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round;
+  transition: stroke 300ms ease;
+}
+.layer-plate svg .is-filled { fill: rgba(210, 218, 228, 0.55); stroke: none; transition: fill 300ms ease; }
+/* With the line art the plates stand further apart, so each drawing shows. */
+.layer-stack--detailed { --plate-step: 62%; aspect-ratio: 1 / 1.17; }
+.layer-plate.is-active { border-color: #F4F7FB; translate: 6% -6%; }
+.layer-plate.is-active svg { stroke: #F4F7FB; }
+.layer-plate.is-active svg .is-filled { fill: #F4F7FB; }
 
 /* Three dark glass plates over the whole screen: they open the site and slide
    across it between pages. The script only moves them; they rest covering the
@@ -974,6 +1042,40 @@ main:focus { outline: none; }
 /* Without scripts nothing would lift the opening, so it is not shown at all. */
 @media (scripting: none) {
   .curtain { display: none; }
+}
+
+/* Home: the three layers every project goes through */
+.home-layers { position: relative; padding-block: var(--section-space); }
+.layers-body { align-items: start; }
+.layers-steps { display: grid; gap: clamp(2.25rem, 6vw, 3rem); margin: 0; padding: 0; list-style: none; }
+.layers-step h3 { margin: 0.9rem 0; font-family: var(--font-display); font-size: clamp(1.85rem, 3vw, 2.85rem); font-weight: 600; letter-spacing: calc(-0.06em * var(--display-tight)); line-height: 1.08; }
+.layers-step > p { max-width: 26rem; margin: 0; color: var(--muted); font-size: 0.95rem; line-height: 1.68; }
+.layers-pillars { display: grid; gap: 0.55rem; margin: 1.35rem 0 0; padding: 0; list-style: none; font-size: 0.92rem; line-height: 1.5; }
+.layers-pillars li { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr); gap: 0.75rem; align-items: center; }
+.layers-pillars li::before { content: ''; height: 1px; background: var(--accent); }
+.layers-stage { position: relative; order: -1; display: grid; place-items: center; min-height: 19rem; }
+.layers-stage .layer-stack { --stack-width: min(74%, 18rem); transition: opacity 500ms ease; }
+/* The scene draws only the plates: the rest of the canvas is transparent. */
+.layers-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+.layers-stage.has-scene .layers-canvas { opacity: 1; }
+.layers-stage.has-scene .layer-stack { opacity: 0; }
+.layers-toggle { left: auto; right: 0; bottom: 0; }
+.layers-action { display: flex; justify-content: center; margin-top: clamp(2.5rem, 5vw, 4rem); }
+@media (min-width: 64rem) {
+  /* Each step takes most of a screen, and the plates stay beside them. */
+  .layers-steps { gap: 0; }
+  .layers-step { display: flex; flex-direction: column; justify-content: center; min-height: 62vh; }
+  .layers-stage {
+    order: 0;
+    position: sticky; top: calc(var(--header-height) + 1rem);
+    height: calc(100vh - var(--header-height) - 2rem); min-height: 26rem; max-height: 46rem;
+  }
+  .layers-stage .layer-stack { --stack-width: min(66%, 23rem); }
 }
 
 /* Project page */
@@ -1081,6 +1183,7 @@ main:focus { outline: none; }
   .hero-portrait::after { background: linear-gradient(0deg, rgba(10, 10, 12, 0.7) 0%, transparent 38%); }
   .hero-inner { --hero-block-space: clamp(1.5rem, 4.5svh, 3.25rem); padding-block: var(--hero-block-space); }
   .hero-copy { max-width: 54%; align-self: center; }
+  .hero-reel { max-width: 34rem; }
   .hero-title { font-size: clamp(4rem, min(12vw, 22svh), 11rem); }
   .contact-socials-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .section-heading { flex-direction: row; align-items: end; }
@@ -1103,6 +1206,10 @@ main:focus { outline: none; }
   .hero-portrait::after {
     background: linear-gradient(0deg, rgba(10, 10, 12, 0.75) 0%, rgba(10, 10, 12, 0.22) 24%, transparent 56%);
   }
+  /* The name keeps the left of the first row; the strip of projects takes its lower right corner. */
+  .hero-inner { grid-template-rows: 1fr auto; }
+  .hero-copy { grid-area: 1 / 1; }
+  .hero-reel { grid-area: 1 / 1; justify-self: end; align-self: end; width: min(34rem, 42%); }
   .about-grid { align-items: center; }
   .about-portrait { max-width: none; }
   .footer-main { flex-direction: row; align-items: end; }
@@ -1132,6 +1239,10 @@ main:focus { outline: none; }
   .site-footer { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   .preview-toggle { backdrop-filter: blur(16px) saturate(190%); -webkit-backdrop-filter: blur(16px) saturate(190%); }
   .case-facts, .case-highlights { backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+  /* Only the step crossing the middle of the screen stays lit. The class comes
+     from the script, so without it every step reads at full strength. */
+  .layers-steps.is-tracking .layers-step { opacity: 0.34; transition: opacity 420ms ease; }
+  .layers-steps.is-tracking .layers-step.is-active { opacity: 1; }
 }
 
 .text-link, .footer-socials a { min-height: 2.75rem; display: inline-flex; align-items: center; }

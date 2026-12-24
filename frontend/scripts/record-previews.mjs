@@ -1,6 +1,6 @@
 // Records the project previews from the live sites. Each project with `preview`
 // in src/content/projects.ts gets a WebM and an MP4 in two sizes (the small one
-// is what screens below the desktop breakpoint download) and a poster (the
+// is what phones and the strip of the home page download) and a poster (the
 // first frame), so the still image and the video match exactly.
 // File names carry a content hash, because /assets/* is served as immutable:
 // a new recording gets new names, and src/content/projects.ts is updated to match.
@@ -22,7 +22,7 @@ const contentFile = fileURLToPath(new URL('../src/content/projects.ts', import.m
 // 16 / 9.5, the same ratio as --ratio-card, so nothing is lost to cropping.
 const VIEWPORT = { width: 1440, height: 855 };
 const OUTPUT = { width: 1280, height: 760 };
-// A quarter of the pixels, for screens below the desktop breakpoint.
+// A quarter of the pixels, for narrow screens and small players.
 const OUTPUT_SMALL = { width: 640, height: 380 };
 // Constant quality (CRF) of each encoder, per size.
 const QUALITY = { full: { vp9: '38', h264: '27' }, small: { vp9: '40', h264: '30' } };

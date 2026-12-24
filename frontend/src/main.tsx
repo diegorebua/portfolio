@@ -13,6 +13,17 @@ if (!container) throw new Error('The page has no #root element to render into.')
 const legacy = LEGACY_REDIRECTS.find(({ from }) => from === normalizePath(window.location.pathname));
 if (legacy) window.history.replaceState(window.history.state, '', legacy.to);
 
+// PREVIEW ONLY: "?titulos=inter" brings back the previous heading font and
+// "?titulos=nova" the new one, so both can be compared on any page.
+const TITLES_KEY = 'preview-titles';
+try {
+  const asked = new URLSearchParams(window.location.search).get('titulos');
+  if (asked === 'inter' || asked === 'nova') window.sessionStorage.setItem(TITLES_KEY, asked);
+  if (window.sessionStorage.getItem(TITLES_KEY) === 'inter') document.documentElement.dataset.titles = 'inter';
+} catch {
+  // Storage blocked: the new font stays.
+}
+
 const app = (
   <StrictMode>
     <BrowserRouter>

@@ -45,12 +45,24 @@ export const pt: Dictionary = {
     status: 'SÃO PAULO, BR · DISPONÍVEL',
     scroll: 'ROLE PARA EXPLORAR',
   },
+  reel: {
+    label: 'EM DESTAQUE',
+    all: 'Todos os projetos',
+    pause: 'Pausar os vídeos',
+    play: 'Reproduzir os vídeos',
+  },
   featured: {
     index: 'PROJETOS EM DESTAQUE',
     title: { lines: ['Projetos que'], prefix: 'geram ', emphasis: 'resultado.' },
     all: 'Ver todos os projetos',
   },
   layers: {
+    eyebrow: 'COMO EU CONSTRUO',
+    title: { lines: ['Três camadas,'], prefix: 'um ', emphasis: 'produto.' },
+    lead: 'Todo projeto que entrego passa pelas mesmas três camadas, da tela ao servidor.',
+    cta: 'Ver minha atuação',
+    pause: 'Pausar a animação',
+    play: 'Retomar a animação',
     names: ['VISUAL', 'DADOS', 'ENTREGA'],
   },
   capabilities: [

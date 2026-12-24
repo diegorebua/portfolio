@@ -2,7 +2,7 @@ import ArrowIcon from './ArrowIcon';
 import { Link, useLocation } from 'react-router-dom';
 import { SOCIAL_LINKS } from '../constants';
 import { getProjectBySlug } from '../content/projects';
-import { useIsClient } from '../hooks/useIsClient';
+import { useIsClient } from '../hooks/useMediaQuery';
 import { DICTIONARIES } from '../i18n';
 import type { FooterPrompt } from '../i18n/dictionary';
 import { PATHS, matchRoute, projectPath, type PageKey } from '../routes';

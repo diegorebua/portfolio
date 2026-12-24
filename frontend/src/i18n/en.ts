@@ -45,12 +45,24 @@ export const en: Dictionary = {
     status: 'SÃO PAULO, BR · AVAILABLE',
     scroll: 'SCROLL TO EXPLORE',
   },
+  reel: {
+    label: 'FEATURED',
+    all: 'All projects',
+    pause: 'Pause the videos',
+    play: 'Play the videos',
+  },
   featured: {
     index: 'FEATURED PROJECTS',
     title: { lines: ['Projects that'], prefix: 'deliver ', emphasis: 'results.' },
     all: 'View all projects',
   },
   layers: {
+    eyebrow: 'HOW I BUILD',
+    title: { lines: ['Three layers,'], prefix: 'one ', emphasis: 'product.' },
+    lead: 'Every project I deliver goes through the same three layers, from the screen to the server.',
+    cta: 'See how I work',
+    pause: 'Pause the animation',
+    play: 'Resume the animation',
     names: ['VISUAL', 'DATA', 'DELIVERY'],
   },
   capabilities: [

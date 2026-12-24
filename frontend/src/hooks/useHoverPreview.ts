@@ -14,14 +14,16 @@ type Trigger = 'hover' | 'touch' | 'visible';
 type Options = {
   /** The video runs while it is on screen, instead of on hover or touch. */
   autoPlay?: boolean;
+  /** Always use the 640px files, as the small thumbnails do. */
+  small?: boolean;
   /** With autoPlay: the visitor paused it. */
   paused?: boolean;
 };
 
-// Screens below the desktop breakpoint get the 640px files; WebM where the browser plays it.
-const pickSource = (video: HTMLVideoElement, preview: ProjectPreview) => {
+// Phones and small frames get the 640px files; WebM where the browser plays it.
+const pickSource = (video: HTMLVideoElement, preview: ProjectPreview, small: boolean) => {
   const webm = video.canPlayType('video/webm; codecs="vp9"') !== '';
-  if (!matchesQuery(DESKTOP_QUERY)) return webm ? preview.webmSmall : preview.mp4Small;
+  if (small || !matchesQuery(DESKTOP_QUERY)) return webm ? preview.webmSmall : preview.mp4Small;
   return webm ? preview.webm : preview.mp4;
 };
 
@@ -30,7 +32,7 @@ const pickSource = (video: HTMLVideoElement, preview: ProjectPreview) => {
  * keep the still poster and never download the file; so do the ones saving data,
  * unless they ask for it with a hover or a touch.
  */
-export function useHoverPreview(preview?: ProjectPreview, { autoPlay = false, paused = false }: Options = {}) {
+export function useHoverPreview(preview?: ProjectPreview, { autoPlay = false, small = false, paused = false }: Options = {}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   // What is asking for playback right now, if anything.
   const trigger = useRef<Trigger | null>(null);
@@ -55,10 +57,10 @@ export function useHoverPreview(preview?: ProjectPreview, { autoPlay = false, pa
     if (!preview || !video || !matchesQuery(MOTION_QUERY)) return false;
     trigger.current = next;
     // Normally already buffered; otherwise the effect below starts it once set.
-    if (!source) setSource(pickSource(video, preview));
+    if (!source) setSource(pickSource(video, preview, small));
     else playFromStart(video);
     return true;
-  }, [preview, source, playFromStart]);
+  }, [preview, source, small, playFromStart]);
 
   const end = useCallback(() => {
     trigger.current = null;
@@ -110,11 +112,11 @@ export function useHoverPreview(preview?: ProjectPreview, { autoPlay = false, pa
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
-      setSource(current => current ?? pickSource(video, preview));
+      setSource(current => current ?? pickSource(video, preview, small));
     }, { rootMargin: PRELOAD_MARGIN });
     observer.observe(video);
     return () => observer.disconnect();
-  }, [preview, autoPlay]);
+  }, [preview, autoPlay, small]);
 
   useEffect(() => {
     const video = videoRef.current;

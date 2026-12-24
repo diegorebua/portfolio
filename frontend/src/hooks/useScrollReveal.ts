@@ -61,6 +61,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
         const titleSpans = hero.querySelectorAll<HTMLElement>('.hero-title > span');
         const detail = hero.querySelector<HTMLElement>('.hero-detail');
         const footline = hero.querySelector<HTMLElement>('.hero-footline');
+        const reelParts = hero.querySelectorAll<HTMLElement>('.hero-reel-head, .hero-reel-list > li');
 
         if (portrait) {
           heroTl.fromTo(
@@ -93,6 +94,14 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
             0.42,
           );
         }
+        if (reelParts.length) {
+          heroTl.fromTo(
+            reelParts,
+            { opacity: 0, y: 22 },
+            { opacity: 1, y: 0, duration: 0.85, stagger: 0.1, clearProps: 'transform,opacity' },
+            0.52,
+          );
+        }
         if (footline) {
           heroTl.fromTo(
             footline,
@@ -115,9 +124,10 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
             },
           });
         }
-        const heroCopy = hero.querySelector<HTMLElement>('.hero-copy');
-        if (rich && heroCopy) {
-          gsap.to(heroCopy, {
+        // The strip of projects leaves with the name; its own entrance runs on its parts.
+        const heroFront = Array.from(hero.querySelectorAll<HTMLElement>('.hero-copy, .hero-reel'));
+        if (rich && heroFront.length) {
+          gsap.to(heroFront, {
             y: -36,
             opacity: 0.45,
             ease: 'none',
@@ -194,6 +204,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
             '.contact-panel',
             '.contact-social-card',
             '.home-projects-action',
+            '.layers-action',
             '.case-player',
             '.case-facts',
             '.case-row',
@@ -220,7 +231,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
       const animatedAncestor = target.closest<HTMLElement>(
-        '.work-card, .contact-panel, .contact-social-card, .experience-item, .capability-panel, .page-jump, .case-facts, .case-row, .case-actions, .notfound-body',
+        '.work-card, .contact-panel, .contact-social-card, .experience-item, .capability-panel, .page-jump, .case-facts, .case-row, .case-actions, .layers-action, .notfound-body',
       );
       gsap.set([target, ...(animatedAncestor ? [animatedAncestor] : [])], {
         opacity: 1,

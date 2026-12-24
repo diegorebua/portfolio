@@ -6,7 +6,7 @@ O site está em português, nos endereços abaixo, e em inglês a partir de http
 
 ## Páginas
 
-- [Início](https://diegorebua.com/): apresentação e projetos em destaque.
+- [Início](https://diegorebua.com/): apresentação, projetos em destaque e as três camadas de cada projeto (visual, dados e entrega).
 - [Projetos](https://diegorebua.com/projetos): seleção de produtos construídos, do conceito à entrega.
 - [Sobre](https://diegorebua.com/sobre): trabalho entre produto, interface e infraestrutura.
 - [Atuação](https://diegorebua.com/sobre#atuacao): como desenha, constrói e coloca sistemas no ar.
