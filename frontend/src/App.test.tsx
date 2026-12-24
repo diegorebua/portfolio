@@ -91,7 +91,7 @@ test('no page renders a style attribute, which the Content-Security-Policy refus
   }
 });
 
-test('every page has its own title, description and address', () => {
+test('every page has its own title, description and share image', () => {
   const pages = allPagePaths().map(path => ({ path, meta: getPageMeta(path) }));
   assert.equal(new Set(pages.map(({ meta }) => meta.title)).size, pages.length, 'Repeated title');
   assert.equal(new Set(pages.map(({ meta }) => meta.description)).size, pages.length, 'Repeated description');
@@ -100,8 +100,10 @@ test('every page has its own title, description and address', () => {
   for (const { path, meta } of pages) {
     assert.ok(meta.description.length >= 50 && meta.description.length <= 300, `Description length of ${path}: ${meta.description.length}`);
     assert.equal(meta.alternates.length, LOCALES.length + 1, `Alternates of ${path}`);
+    const image = new URL(meta.image).pathname;
+    assert.ok(existsSync(publicFile(image)), `Missing share image of ${path}: ${image}`);
     const head = renderHead(meta);
-    assert.ok(head.includes('<link rel="canonical"') && head.includes('property="og:title"'), `Incomplete head of ${path}`);
+    assert.ok(head.includes('<link rel="canonical"') && head.includes('property="og:image"'), `Incomplete head of ${path}`);
   }
 
   assert.equal(getPageMeta('/does-not-exist').indexable, false);

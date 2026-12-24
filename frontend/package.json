@@ -16,6 +16,7 @@
     "visual:approve": "node scripts/visual.mjs approve",
     "visual:report": "node scripts/visual.mjs report",
     "previews:record": "node --import tsx scripts/record-previews.mjs",
+    "og:render": "node --import tsx scripts/render-og.ts",
     "test:visual:workflow": "node --test scripts/approve-review.test.mjs"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 // Writes one HTML file per address of the site, after `vite build`, so every
-// page arrives with its own content, title and description, and reads without
-// JavaScript. It also writes the two "not found" pages, the
+// page arrives with its own content, title, description and share image, and
+// reads without JavaScript. It also writes the two "not found" pages, the
 // sitemap and the redirects of the old addresses.
 // Usage: npm run prerender (part of npm run build)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';

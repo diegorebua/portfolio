@@ -11,6 +11,8 @@ export interface PageMeta {
   ogLocaleAlternates: string[];
   canonical: string;
   alternates: Array<{ hreflang: string; href: string }>;
+  image: string;
+  imageAlt: string;
   /** False for the page that answers addresses that do not exist. */
   indexable: boolean;
   /** The portrait is the largest image of these pages: fetch it early. */
@@ -23,7 +25,7 @@ const PERSON_ID = `${SITE_URL}/#person`;
 
 const absolute = (path: string) => `${SITE_URL}${path}`;
 
-/** Title, description and structured data of one address. */
+/** Title, description, share image and structured data of one address. */
 export function getPageMeta(pathname: string): PageMeta {
   const match = matchRoute(pathname);
   const { locale } = match;
@@ -32,6 +34,7 @@ export function getPageMeta(pathname: string): PageMeta {
   const text = found
     ? { title: t.projectTitle(found.project.name, found.project.tagline), description: found.project.intro }
     : t.meta[match.key === 'project' ? 'notFound' : match.key];
+  const imageName = found ? found.project.slug : match.key === 'notFound' ? 'home' : match.key;
 
   const person = {
     '@context': 'https://schema.org',
@@ -80,6 +83,8 @@ export function getPageMeta(pathname: string): PageMeta {
       ...LOCALES.map(code => ({ hreflang: DICTIONARIES[code].htmlLang, href: absolute(pathFor(match, code)) })),
       { hreflang: 'x-default', href: absolute(pathFor(match, 'pt')) },
     ],
+    image: absolute(`/og/${imageName}-${locale}.jpg`),
+    imageAlt: text.title,
     indexable: match.key !== 'notFound',
     preloadPortrait: match.key === 'home' || match.key === 'about',
     jsonLd,
@@ -109,9 +114,14 @@ export function renderHead(meta: PageMeta): string {
     tag('meta', { property: 'og:url', content: meta.canonical }),
     tag('meta', { property: 'og:locale', content: meta.ogLocale }),
     ...meta.ogLocaleAlternates.map(content => tag('meta', { property: 'og:locale:alternate', content })),
-    tag('meta', { name: 'twitter:card', content: 'summary' }),
+    tag('meta', { property: 'og:image', content: meta.image }),
+    tag('meta', { property: 'og:image:width', content: '1200' }),
+    tag('meta', { property: 'og:image:height', content: '630' }),
+    tag('meta', { property: 'og:image:alt', content: meta.imageAlt }),
+    tag('meta', { name: 'twitter:card', content: 'summary_large_image' }),
     tag('meta', { name: 'twitter:title', content: meta.title }),
     tag('meta', { name: 'twitter:description', content: meta.description }),
+    tag('meta', { name: 'twitter:image', content: meta.image }),
     ...(meta.preloadPortrait ? [tag('link', { rel: 'preload', href: '/assets/profile.webp', as: 'image', type: 'image/webp', fetchpriority: 'high' })] : []),
     // "<" is escaped so a text can never close the script element.
     ...meta.jsonLd.map(data => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`),
