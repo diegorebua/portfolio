@@ -15,8 +15,8 @@
   --header-bg: rgba(10, 10, 10, 0.92);
   /* Headings. The tracking of each one is written for Inter and scaled by
      --display-tight, so another face can sit looser or tighter everywhere. */
-  --font-display: 'Inter', sans-serif;
-  --display-tight: 1;
+  --font-display: 'Instrument Sans', 'Inter', sans-serif;
+  --display-tight: 0.78;
   --scroll-progress: 0;
 
   /* Modernist Liquid Glass material tokens — Liquid Silver / Polished Titanium */
