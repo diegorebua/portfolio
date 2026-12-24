@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PROJECTS, getFeaturedProjects, getProjectBySlug, getProjects } from './content/projects';
@@ -117,6 +117,26 @@ test('old addresses lead to pages and sections that exist', () => {
     assert.notEqual(matchRoute(path).key, 'notFound', `${from} leads to a missing page: ${to}`);
     if (section !== undefined) assert.ok(sections.includes(section), `${from} leads to a missing section: ${to}`);
     assert.equal(matchRoute(from).key, 'notFound', `${from} is a real page and cannot be redirected`);
+  }
+});
+
+test('the Docker server answers like the Cloudflare one', () => {
+  const nginx = readFileSync(fileURLToPath(new URL('../nginx.conf', import.meta.url)), 'utf8');
+  for (const { from, to } of LEGACY_REDIRECTS) {
+    assert.ok(nginx.includes(`location = ${from} { return 301 "${to}"; }`), `nginx.conf does not redirect ${from} to ${to}`);
+  }
+  // Every header of public/_headers, with the same value, wherever it applies.
+  const headers = readFileSync(publicFile('/_headers'), 'utf8')
+    .split('\n')
+    .filter(line => /^\s+\S/.test(line))
+    .map(line => line.trim());
+  assert.ok(headers.length >= 6, 'public/_headers lost its headers');
+  for (const header of new Set(headers)) {
+    const name = header.slice(0, header.indexOf(':'));
+    const value = header.slice(header.indexOf(':') + 1).trim();
+    const expected = headers.filter(line => line === header).length + (name === 'Cache-Control' ? 0 : 2);
+    const found = nginx.split(`add_header ${name} "${value}"`).length - 1;
+    assert.equal(found, expected, `nginx.conf sends "${name}" ${found} times, expected ${expected}`);
   }
 });
 
