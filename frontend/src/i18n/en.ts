@@ -184,9 +184,9 @@ export const en: Dictionary = {
       home: { eyebrow: 'NEXT · 01 / PROJECTS', lineOne: 'Explore the projects', emphasis: 'in detail' },
       projects: { eyebrow: 'NEXT · 02 / ABOUT', lineOne: 'Meet the person', emphasis: 'behind the work' },
       about: { eyebrow: 'NEXT · 03 / CONTACT', lineOne: 'Let’s build something', lineTwoPrefix: 'that makes ', emphasis: 'sense' },
-      contact: { eyebrow: 'BACK TO START · 00', lineOne: 'Revisit the portfolio', emphasis: 'from the top' },
       notFound: { eyebrow: 'BACK TO START · 00', lineOne: 'Revisit the portfolio', emphasis: 'from the top' },
     },
+    closing: { thanks: 'THANKS FOR VISITING', place: 'SÃO PAULO, BR', projects: 'View the projects' },
     credit: 'Built with attention to detail.',
   },
   notFound: {

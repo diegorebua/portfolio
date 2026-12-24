@@ -202,7 +202,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
             '.capability-panel',
             '.experience-item',
             '.contact-panel',
-            '.contact-social-card',
+            '.channels',
             '.home-projects-action',
             '.case-player',
             '.case-facts',
@@ -223,6 +223,26 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
         if (isPageIntro) gsap.fromTo(block, from, { ...to, delay: hold + 0.18 });
         else revealOnScroll(block, from, to, 'top 92%');
       }
+
+      // 6. The signature that closes the contact page rises into place as the page ends
+      const signature = container.querySelector<HTMLElement>('.signature');
+      if (rich && signature) {
+        gsap.fromTo(
+          signature,
+          { yPercent: 42, opacity: 0.25 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: signature.closest('.site-footer'),
+              start: 'top bottom',
+              end: 'bottom bottom',
+              scrub: true,
+            },
+          },
+        );
+      }
     }, container);
 
     // Keyboard navigation must never land on a hidden animated control. The skip link
@@ -231,7 +251,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
       const target = event.target;
       if (!(target instanceof HTMLElement) || target.matches('.skip-link')) return;
       const animatedAncestor = target.closest<HTMLElement>(
-        '.work-card, .contact-panel, .contact-social-card, .experience-item, .capability-panel, .page-jump, .case-facts, .case-row, .case-actions, .notfound-actions',
+        '.work-card, .contact-panel, .channels, .experience-item, .capability-panel, .page-jump, .case-facts, .case-row, .case-actions, .notfound-actions',
       );
       gsap.set([target, ...(animatedAncestor ? [animatedAncestor] : [])], {
         opacity: 1,

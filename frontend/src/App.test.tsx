@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { SOCIAL_LINKS } from './constants';
 import { PROJECTS, getFeaturedProjects, getProjectBySlug, getProjects } from './content/projects';
 import { renderPage } from './entry-server';
 import { DICTIONARIES } from './i18n';
@@ -58,6 +59,20 @@ for (const locale of LOCALES) {
     assert.ok(html.includes(`id="${anchors.experience}"`));
     for (const group of t.capabilities) assert.ok(html.includes(escaped(group.titleEmphasis)), `Missing capability: ${group.id}`);
     for (const experience of t.about.experience.items) assert.ok(html.includes(escaped(experience.role)), `Missing role: ${experience.role}`);
+  });
+
+  test(`${PATHS[locale].contact} lists every channel and closes the visit with the signature`, () => {
+    const html = renderPage(PATHS[locale].contact);
+    for (const id of Object.keys(SOCIAL_LINKS) as (keyof typeof SOCIAL_LINKS)[]) {
+      assert.ok(html.includes(`class="channel" href="${SOCIAL_LINKS[id]}"`), `Missing channel: ${id}`);
+      const { handle, note } = t.contact.channels[id];
+      for (const text of [handle, note]) assert.ok(html.includes(escaped(text)), `Missing text: ${text}`);
+    }
+    assert.match(html, new RegExp(`<a class="signature"[^>]* href="${PATHS[locale].home}"`));
+    assert.ok(html.includes(escaped(t.footer.closing.thanks)));
+    // The hour belongs to the visit: written at build time it would be wrong for everyone.
+    assert.ok(html.includes(`>${t.footer.closing.place}</p>`), 'The place must come without the hour');
+    assert.ok(!html.includes('class="footer-title"'), 'The last page must not invite to another one');
   });
 
   for (const entry of PROJECTS) {

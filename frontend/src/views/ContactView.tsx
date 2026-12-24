@@ -115,31 +115,22 @@ export default function ContactView() {
         </div>
       </div>
 
-      <div className="contact-socials-section">
-        <p className="eyebrow">{t.socials}</p>
-        <div className="contact-socials-grid">
+      <section className="channels" aria-labelledby="channels-title">
+        <h2 className="eyebrow" id="channels-title">{t.socials}</h2>
+        <ul>
           {socials.map(social => (
-            <a
-              key={social.id}
-              className="contact-social-card"
-              href={SOCIAL_LINKS[social.id]}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-glass-surface
-            >
-              <div className="contact-social-top">
-                <span className="contact-social-icon">{social.icon}</span>
-                <span className="contact-social-arrow" aria-hidden="true"><ArrowIcon /></span>
-              </div>
-              <div className="contact-social-body">
-                <h2>{social.label}</h2>
-                <span className="contact-social-handle">{t.channels[social.id].handle}</span>
-                <p>{t.channels[social.id].note}</p>
-              </div>
-            </a>
+            <li key={social.id}>
+              <a className="channel" href={SOCIAL_LINKS[social.id]} target="_blank" rel="noopener noreferrer" data-glass-surface>
+                <span className="channel-icon">{social.icon}</span>
+                <span className="channel-name">{social.label}</span>
+                <span className="channel-handle">{t.channels[social.id].handle}</span>
+                <span className="channel-note">{t.channels[social.id].note}</span>
+                <span className="channel-arrow" aria-hidden="true"><ArrowIcon /></span>
+              </a>
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      </section>
     </section>
   );
 }

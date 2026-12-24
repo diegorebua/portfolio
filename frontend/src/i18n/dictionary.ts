@@ -13,6 +13,9 @@ export interface FooterPrompt {
   emphasis: string;
 }
 
+/** Pages whose footer leads to another one. Contact is the last page of the visit. */
+export type PromptKey = Exclude<PageKey, 'contact'> | 'notFound';
+
 export interface SocialText {
   handle: string;
   note: string;
@@ -96,7 +99,9 @@ export interface Dictionary {
     channels: Record<'linkedin' | 'github' | 'instagram', SocialText>;
   };
   footer: {
-    prompts: Record<PageKey | 'notFound', FooterPrompt>;
+    prompts: Record<PromptKey, FooterPrompt>;
+    /** End of the contact page. */
+    closing: { thanks: string; place: string; projects: string };
     credit: string;
   };
   notFound: { eyebrow: string; title: string; lead: string; home: string; projects: string };
