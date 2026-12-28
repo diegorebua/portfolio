@@ -1,12 +1,13 @@
 import ArrowIcon from '../components/ArrowIcon';
-import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { EMAIL, SOCIAL_LINKS } from '../constants';
 import { useDictionary } from '../i18n';
+import type { ChannelId } from '../i18n/dictionary';
 
-type SocialChannel = {
-  id: keyof typeof SOCIAL_LINKS;
+type Channel = {
+  id: ChannelId;
   label: string;
+  href: string;
   icon: ReactNode;
 };
 
@@ -31,48 +32,24 @@ const InstagramIcon = (
 );
 
 const MailIcon = (
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect x="3" y="5" width="18" height="14" rx="2.5" />
     <path d="m4 7 8 6 8-6" />
   </svg>
 );
 
-const CopyIcon = (
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="9" y="9" width="11" height="11" rx="2" />
-    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-  </svg>
-);
-
-const CheckIcon = (
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M5 12.5 9.5 17 19 7.5" />
-  </svg>
-);
-
-const socials: SocialChannel[] = [
-  { id: 'linkedin', label: 'LinkedIn', icon: LinkedInIcon },
-  { id: 'github', label: 'GitHub', icon: GitHubIcon },
-  { id: 'instagram', label: 'Instagram', icon: InstagramIcon },
+const channels: Channel[] = [
+  { id: 'email', label: 'E-mail', href: `mailto:${EMAIL}`, icon: MailIcon },
+  { id: 'linkedin', label: 'LinkedIn', href: SOCIAL_LINKS.linkedin, icon: LinkedInIcon },
+  { id: 'github', label: 'GitHub', href: SOCIAL_LINKS.github, icon: GitHubIcon },
+  { id: 'instagram', label: 'Instagram', href: SOCIAL_LINKS.instagram, icon: InstagramIcon },
 ];
+
+// A profile opens beside the site; the e-mail opens in another app and needs no new tab.
+const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' };
 
 export default function ContactView() {
   const t = useDictionary().contact;
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      setCopied(true);
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), 2500);
-    } catch {
-      window.location.href = `mailto:${EMAIL}`;
-    }
-  };
 
   return (
     <section className="page contact-page container" aria-labelledby="contact-title">
@@ -82,49 +59,22 @@ export default function ContactView() {
         <p>{t.lead}</p>
       </header>
 
-      <div className="contact-panel" data-glass-surface>
-        <div className="contact-panel-head">
-          <p className="eyebrow">{t.direct}</p>
+      <section className="channels" aria-labelledby="channels-title">
+        <div className="channels-head layout-cluster">
+          <h2 className="eyebrow" id="channels-title">{t.socials}</h2>
           <span className="contact-availability">
             <span className="status-dot" aria-hidden="true" />
             {t.availability}
           </span>
         </div>
-
-        <a className="contact-email" href={`mailto:${EMAIL}`}>
-          {EMAIL}
-        </a>
-
-        <div className="contact-actions">
-          <a className="contact-cta" href={`mailto:${EMAIL}`} data-glass-surface data-magnetic>
-            {MailIcon}
-            <span>{t.send}</span>
-            <ArrowIcon />
-          </a>
-          <button
-            className={`copy-button${copied ? ' is-copied' : ''}`}
-            type="button"
-            onClick={copyEmail}
-            aria-live="polite"
-            data-glass-surface
-            data-magnetic
-          >
-            {copied ? CheckIcon : CopyIcon}
-            <span>{copied ? t.copied : t.copy}</span>
-          </button>
-        </div>
-      </div>
-
-      <section className="channels" aria-labelledby="channels-title">
-        <h2 className="eyebrow" id="channels-title">{t.socials}</h2>
         <ul>
-          {socials.map(social => (
-            <li key={social.id}>
-              <a className="channel" href={SOCIAL_LINKS[social.id]} target="_blank" rel="noopener noreferrer" data-glass-surface>
-                <span className="channel-icon">{social.icon}</span>
-                <span className="channel-name">{social.label}</span>
-                <span className="channel-handle">{t.channels[social.id].handle}</span>
-                <span className="channel-note">{t.channels[social.id].note}</span>
+          {channels.map(channel => (
+            <li key={channel.id}>
+              <a className="channel" href={channel.href} {...(channel.id === 'email' ? {} : NEW_TAB)} data-glass-surface>
+                <span className="channel-icon">{channel.icon}</span>
+                <span className="channel-name">{channel.label}</span>
+                <span className="channel-handle">{t.channels[channel.id].handle}</span>
+                <span className="channel-note">{t.channels[channel.id].note}</span>
                 <span className="channel-arrow" aria-hidden="true"><ArrowIcon /></span>
               </a>
             </li>

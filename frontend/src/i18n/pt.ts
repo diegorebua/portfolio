@@ -1,3 +1,4 @@
+import { EMAIL } from '../constants';
 import type { Dictionary } from './dictionary';
 
 export const pt: Dictionary = {
@@ -167,13 +168,10 @@ export const pt: Dictionary = {
     eyebrow: 'CONTATO / 03',
     title: 'Vamos conversar',
     lead: 'Tem um projeto, uma oportunidade ou uma boa ideia? Me conte o que você tem em mente.',
-    direct: 'CONTATO DIRETO · E-MAIL',
     availability: 'DISPONÍVEL PARA PROJETOS',
-    send: 'Enviar e-mail',
-    copy: 'Copiar endereço',
-    copied: 'E-mail copiado',
     socials: 'REDES & CANAIS',
     channels: {
+      email: { handle: EMAIL, note: 'Projetos, propostas e dúvidas' },
       linkedin: { handle: '/in/diegorebuá', note: 'Carreira, conexões e oportunidades' },
       github: { handle: '@diegorebua', note: 'Código aberto e repositórios' },
       instagram: { handle: '@diegorebua', note: 'Dia a dia e contato direto' },

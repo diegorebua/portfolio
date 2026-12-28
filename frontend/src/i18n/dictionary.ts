@@ -16,7 +16,10 @@ export interface FooterPrompt {
 /** Pages whose footer leads to another one. Contact is the last page of the visit. */
 export type PromptKey = Exclude<PageKey, 'contact'> | 'notFound';
 
-export interface SocialText {
+/** Ways to get in touch listed on the contact page. */
+export type ChannelId = 'email' | 'linkedin' | 'github' | 'instagram';
+
+export interface ChannelText {
   handle: string;
   note: string;
 }
@@ -90,13 +93,9 @@ export interface Dictionary {
     eyebrow: string;
     title: string;
     lead: string;
-    direct: string;
     availability: string;
-    send: string;
-    copy: string;
-    copied: string;
     socials: string;
-    channels: Record<'linkedin' | 'github' | 'instagram', SocialText>;
+    channels: Record<ChannelId, ChannelText>;
   };
   footer: {
     prompts: Record<PromptKey, FooterPrompt>;

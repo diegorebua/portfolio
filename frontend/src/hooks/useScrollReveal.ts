@@ -201,7 +201,6 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
             '.capability-intro',
             '.capability-panel',
             '.experience-item',
-            '.contact-panel',
             '.channels',
             '.home-projects-action',
             '.case-player',
@@ -224,9 +223,10 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
         else revealOnScroll(block, from, to, 'top 92%');
       }
 
-      // 6. The signature that closes the contact page rises into place as the page ends
+      // 6. The signature that closes the contact page rises into place as the page ends.
+      // On a tall screen the visit may open with it in view: then it is in place already.
       const signature = container.querySelector<HTMLElement>('.signature');
-      if (rich && signature) {
+      if (rich && signature && !alreadyPainted(signature)) {
         gsap.fromTo(
           signature,
           { yPercent: 42, opacity: 0.25 },
@@ -251,7 +251,7 @@ export default function useScrollReveal(root: RefObject<HTMLDivElement | null>, 
       const target = event.target;
       if (!(target instanceof HTMLElement) || target.matches('.skip-link')) return;
       const animatedAncestor = target.closest<HTMLElement>(
-        '.work-card, .contact-panel, .channels, .experience-item, .capability-panel, .page-jump, .case-facts, .case-row, .case-actions, .notfound-actions',
+        '.work-card, .channels, .experience-item, .capability-panel, .page-jump, .case-facts, .case-row, .case-actions, .notfound-actions',
       );
       gsap.set([target, ...(animatedAncestor ? [animatedAncestor] : [])], {
         opacity: 1,

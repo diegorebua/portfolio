@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { SOCIAL_LINKS } from './constants';
+import { EMAIL, SOCIAL_LINKS } from './constants';
 import { PROJECTS, getFeaturedProjects, getProjectBySlug, getProjects } from './content/projects';
 import { renderPage } from './entry-server';
 import { DICTIONARIES } from './i18n';
@@ -63,9 +63,9 @@ for (const locale of LOCALES) {
 
   test(`${PATHS[locale].contact} lists every channel and closes the visit with the signature`, () => {
     const html = renderPage(PATHS[locale].contact);
-    for (const id of Object.keys(SOCIAL_LINKS) as (keyof typeof SOCIAL_LINKS)[]) {
-      assert.ok(html.includes(`class="channel" href="${SOCIAL_LINKS[id]}"`), `Missing channel: ${id}`);
-      const { handle, note } = t.contact.channels[id];
+    const links = [...html.matchAll(/class="channel" href="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(links, [`mailto:${EMAIL}`, ...Object.values(SOCIAL_LINKS)], 'The e-mail comes first, then every network');
+    for (const { handle, note } of Object.values(t.contact.channels)) {
       for (const text of [handle, note]) assert.ok(html.includes(escaped(text)), `Missing text: ${text}`);
     }
     assert.match(html, new RegExp(`<a class="signature"[^>]* href="${PATHS[locale].home}"`));
