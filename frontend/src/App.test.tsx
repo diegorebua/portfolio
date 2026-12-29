@@ -163,6 +163,20 @@ test('the Docker server answers like the Cloudflare one', () => {
   }
 });
 
+test('the browser keeps the project media for a year, but checks the script and the styles on every visit', () => {
+  let path = '';
+  const kept: RegExp[] = [];
+  for (const line of readFileSync(publicFile('/_headers'), 'utf8').split('\n')) {
+    if (line.startsWith('/')) path = line.trim();
+    // Cloudflare reads "*" as anything and ":name" as one folder or file name.
+    if (/^\s+Cache-Control:.*immutable/.test(line)) kept.push(new RegExp(`^${path.replace(/\*/g, '.*').replace(/:\w+/g, '[^/]+')}$`));
+  }
+  const isKept = (file: string): boolean => kept.some(rule => rule.test(file));
+  for (const { image } of PROJECTS) assert.ok(isKept(image), `Not kept: ${image}`);
+  // A release renames these two. A server still without them answers 404, and a rule would keep the error too.
+  for (const file of ['/assets/index-a1b2c3d4.js', '/assets/index-a1b2c3d4.css']) assert.ok(!isKept(file), `Kept for a year: ${file}`);
+});
+
 test('the Content-Security-Policy lets in the analytics script Cloudflare adds to the live pages', () => {
   const header = readFileSync(publicFile('/_headers'), 'utf8')
     .split('\n')

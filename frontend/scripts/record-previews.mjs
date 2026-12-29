@@ -2,7 +2,7 @@
 // in src/content/projects.ts gets a WebM and an MP4 in two sizes (the small one
 // is what screens below the desktop breakpoint download) and a poster (the
 // first frame), so the still image and the video match exactly.
-// File names carry a content hash, because /assets/* is served as immutable:
+// File names carry a content hash, because /assets/<project>/ is served as immutable:
 // a new recording gets new names, and src/content/projects.ts is updated to match.
 // Requires Google Chrome and ffmpeg built with libvpx-vp9 and libx264.
 // Usage: npm run previews:record [-- <project id> ...]

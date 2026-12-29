@@ -10,7 +10,12 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000
 
-/assets/*
+# Fotos e vídeos dos projetos, em pastas, e fontes: o navegador guarda por um ano, então trocar
+# um deles pede um nome novo. O script e o estilo do site, soltos em /assets, ficam de fora de
+# propósito. Eles ganham nomes novos a cada publicação e, por um ou dois minutos, um servidor da
+# Cloudflare ainda sem a versão nova responde 404 a eles. A regra valeria também para esse erro:
+# quem entrasse nessa hora ficaria um ano com a página sem estilo.
+/assets/:project/*
   Cache-Control: public, max-age=31536000, immutable
 
 /fonts/*
